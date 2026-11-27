@@ -1,5 +1,39 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { getProjects } from "@/lib/data/get-projects";
 import { Ventures } from "@/components/ventures";
-import { Footer } from "@/components/footer";
+import { SplitHeading } from "@/components/split-heading";
+import { ContactCta } from "@/components/contact-cta";
+
 export const revalidate = 60;
-export default async function VenturesPage() { const projects = await getProjects(); return <div className="site-grain"><main className="page-glow"><section className="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8"><p className="eyebrow">Independent ventures</p><h1 className="mt-6 max-w-3xl font-display text-5xl font-bold leading-[.9] tracking-[-.075em] sm:text-7xl">Products I&apos;m building for the long game.</h1></section><Ventures projects={projects.filter((project) => project.ventureSpotlight).sort((a,b) => a.order - b.order)} /></main><Footer /></div>; }
+export const metadata: Metadata = { title: "Ventures", description: "Independent products Joshua Ugwu is building for the long game." };
+
+export default async function VenturesPage() {
+  const projects = await getProjects();
+  const ventures = projects.filter((p) => p.ventureSpotlight).sort((a, b) => a.order - b.order);
+  return (
+    <main>
+      <section className="hero-glow">
+        <div className="container-page pb-16 pt-16 sm:pt-20">
+          <p className="eyebrow fade-up">Independent ventures</p>
+          <SplitHeading text="Products I'm building for the long game." className="display-lg mt-6 max-w-4xl" />
+          <p className="lead fade-up mt-6 max-w-2xl" style={{ ["--d" as string]: "420ms" }}>
+            Focused on real, everyday friction in Nigeria. I&apos;m open to early users, thoughtful partners, and conversations that move them forward.
+          </p>
+        </div>
+      </section>
+      {ventures.length ? (
+        <Ventures projects={ventures} showIntro={false} />
+      ) : (
+        <section className="container-page pb-24">
+          <div className="rounded-md border border-dashed border-border-strong px-6 py-16 text-center">
+            <p className="font-display text-xl font-semibold">New ventures are in the works.</p>
+            <p className="mt-2 text-fg-muted">In the meantime, take a look at what&apos;s already shipped.</p>
+            <Link href="/projects" className="btn btn-secondary btn-sm mt-6">Browse the work</Link>
+          </div>
+        </section>
+      )}
+      <ContactCta title="Want to build or back something with me?" />
+    </main>
+  );
+}

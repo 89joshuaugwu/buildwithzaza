@@ -4,8 +4,8 @@ Joshua Chimaobi Ugwu's personal site — portfolio, ventures, marketplace, and h
 
 ## Phase 1–5 — what's here
 
-- Design system in `src/app/globals.css` — navy/gold token palette, light/dark via `next-themes` (class strategy)
-- Fonts: Bricolage Grotesque (display) + Manrope (body) + JetBrains Mono (terminal/data)
+- Design system in `app/globals.css` — one token set sampled from the logo (indigo `#4431F0`, amber `#FBB91F`, ink `#0C1016`, paper `#F7F7F2`), 3 radii (10/16/24px), 8pt spacing, motion tokens (100–300ms) with `prefers-reduced-motion` fallbacks; light/dark via `next-themes`. See `docs/ui-upgrade.md`.
+- Fonts: Outfit (display) + Inter (body), self-hosted variable woff2 in `app/fonts/` via `next/font/local` (no build-time network fetch)
 - Responsive nav with animated mobile menu, real tech-stack logos via `react-icons`
 - Firebase client + admin, Cloudinary upload helper (direct `fetch()`, no SDK)
 - Full home page, `/projects` (grid + filters + search + case studies), `/ventures`, `/hire`, `/contact`, `/shop` + Paystack

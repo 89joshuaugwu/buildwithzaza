@@ -3,17 +3,19 @@
 import { useState, type FormEvent } from "react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
-import { CheckCircle2 } from "lucide-react";
-import { Footer } from "@/components/footer";
+import { AlertCircle, ArrowUpRight, Bot, Check, Globe, Loader2, Smartphone, Sparkles } from "lucide-react";
+import { SplitHeading } from "@/components/split-heading";
+import { FormSuccess } from "@/components/form-success";
 
 type ProjectType = "web" | "mobile" | "ai" | "other";
 type ContactPref = "whatsapp" | "email" | "phone";
+type Errors = Partial<Record<"projectType" | "description" | "name" | "email", string>>;
 
-const PROJECT_TYPES: { value: ProjectType; label: string }[] = [
-  { value: "web", label: "Web app — website or platform" },
-  { value: "mobile", label: "Mobile app — iOS or Android" },
-  { value: "ai", label: "AI system — chatbot, automation, AI tool" },
-  { value: "other", label: "Other — something different" },
+const PROJECT_TYPES: { value: ProjectType; label: string; hint: string; icon: typeof Globe }[] = [
+  { value: "web", label: "Web app", hint: "Website or platform", icon: Globe },
+  { value: "mobile", label: "Mobile app", hint: "iOS or Android", icon: Smartphone },
+  { value: "ai", label: "AI system", hint: "Chatbot, automation, AI tool", icon: Bot },
+  { value: "other", label: "Something else", hint: "Tell me about it", icon: Sparkles },
 ];
 
 const CONTACT_OPTIONS: { value: ContactPref; label: string; hint: string }[] = [
@@ -21,6 +23,8 @@ const CONTACT_OPTIONS: { value: ContactPref; label: string; hint: string }[] = [
   { value: "email", label: "Email", hint: "Good for detail and attachments" },
   { value: "phone", label: "Phone call", hint: "For a quick conversation" },
 ];
+
+const STEPS = ["You send the brief", "I reply within a day with questions", "We agree scope, timeline and price", "I build, you see progress weekly"];
 
 export default function HirePage() {
   const [projectType, setProjectType] = useState<ProjectType | "">("");
@@ -32,23 +36,33 @@ export default function HirePage() {
   const [contactPrefs, setContactPrefs] = useState<ContactPref[]>(["whatsapp"]);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState("");
 
   function toggleContactPref(pref: ContactPref) {
-    setContactPrefs((prev) =>
-      prev.includes(pref) ? prev.filter((p) => p !== pref) : [...prev, pref]
-    );
+    setContactPrefs((prev) => (prev.includes(pref) ? prev.filter((p) => p !== pref) : [...prev, pref]));
+  }
+
+  function validate(): Errors {
+    const next: Errors = {};
+    if (!projectType) next.projectType = "Choose what you want built.";
+    if (!description.trim()) next.description = "Describe the project in a few sentences.";
+    if (!name.trim()) next.name = "Enter your name.";
+    if (!email.trim()) next.email = "Enter your email.";
+    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "That email doesn't look right — check for typos.";
+    return next;
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-
-    if (!projectType || !description.trim() || !name.trim() || !email.trim()) {
-      setError("Fill in the project type, description, your name, and email.");
+    const found = validate();
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) {
+      document.getElementById(first === "projectType" ? "hire-type-web" : `hire-${first}`)?.focus();
       return;
     }
-
     setSubmitting(true);
     try {
       await addDoc(collection(db, "messages"), {
@@ -65,179 +79,114 @@ export default function HirePage() {
       });
       setSubmitted(true);
     } catch {
-      setError(
-        "Something went wrong sending that — message me on WhatsApp instead."
-      );
+      setError("Your request couldn't be sent. Everything you typed is still here — try again, or message me on WhatsApp.");
     } finally {
       setSubmitting(false);
     }
   }
 
-  if (submitted) {
-    return (
-      <main className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center px-4 text-center sm:px-6">
-        <CheckCircle2 size={40} className="text-ok" />
-        <h1 className="mt-4 font-display text-2xl font-bold text-fg">
-          Request sent
-        </h1>
-        <p className="mt-2 text-fg-muted">
-          {contactPrefs.includes("whatsapp")
-            ? "I'll reach out on WhatsApp first, usually within a day."
-            : "I'll get back to you soon."}
-        </p>
-        <a
-          href="/"
-          className="mt-6 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-fg transition-colors hover:border-accent"
-        >
-          ← Back home
-        </a>
-      </main>
-    );
-  }
-
   return (
-    <div className="site-grain"><main className="page-glow mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:py-28">
-      <p className="eyebrow">New project</p>
-      <h1 className="mt-6 font-display text-5xl font-bold leading-[.9] tracking-[-.07em] sm:text-6xl">
-        Tell me what needs to work better.
-      </h1>
-      <p className="mt-6 max-w-xl text-lg leading-8 text-fg-muted">
-        Tell me about your project and how I can help.
-      </p>
-
-      <form onSubmit={handleSubmit} className="mt-10 rounded-[1.5rem] border border-border bg-surface p-5 card-shadow sm:p-7 space-y-5">
-        <div>
-          <label className="block text-sm font-semibold text-fg">
-            What do you want me to build?
-          </label>
-          <select
-            value={projectType}
-            onChange={(e) => setProjectType(e.target.value as ProjectType)}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
-          >
-            <option value="">Choose a project type...</option>
-            {PROJECT_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-semibold text-fg">
-            Describe your project
-          </label>
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={4}
-            placeholder="Write a brief description of your project..."
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
-          />
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className="block text-sm font-semibold text-fg">
-              Your name
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your full name"
-              className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-fg">
-              Email
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-fg">
-              Phone number
-            </label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Enter your phone number"
-              className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-fg">
-              WhatsApp number
-            </label>
-            <input
-              type="tel"
-              value={whatsapp}
-              onChange={(e) => setWhatsapp(e.target.value)}
-              placeholder="Enter your WhatsApp number"
-              className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
-            />
+    <main className="hero-glow">
+      <div className="container-page grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:py-24">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <p className="eyebrow fade-up">New project</p>
+            <SplitHeading text="Tell me what needs to work better." className="display-lg mt-6" />
+            <p className="lead fade-up mt-6" style={{ ["--d" as string]: "320ms" }}>A few details now means a sharper first conversation.</p>
+            <ol className="fade-up mt-10 space-y-4 border-t border-border pt-8" style={{ ["--d" as string]: "400ms" }} aria-label="What happens next">
+              {STEPS.map((step, i) => (
+                <li key={step} className="flex gap-4 text-base">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-border-strong text-xs font-medium tabular-nums">{i + 1}</span>
+                  <span className="pt-0.5 text-fg-muted">{step}</span>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-semibold text-fg">
-            How should I reach you?{" "}
-            <span className="font-normal text-fg-muted">Pick any that work</span>
-          </label>
-          <div className="mt-2 space-y-2">
-            {CONTACT_OPTIONS.map((opt) => {
-              const active = contactPrefs.includes(opt.value);
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => toggleContactPref(opt.value)}
-                  className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
-                    active ? "border-accent bg-accent/10" : "border-border"
-                  }`}
-                >
-                  <span>
-                    <span className="block text-sm font-medium text-fg">
-                      {opt.label}
-                    </span>
-                    <span className="block text-xs text-fg-muted">
-                      {opt.hint}
-                    </span>
-                  </span>
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-xs ${
-                      active
-                        ? "border-accent bg-accent text-accent-fg"
-                        : "border-border"
-                    }`}
-                  >
-                    {active && "✓"}
-                  </span>
+        <div className="fade-up lg:col-span-7 lg:col-start-6" style={{ ["--d" as string]: "240ms" }}>
+          {submitted ? (
+            <FormSuccess title="Request sent" body={contactPrefs.includes("whatsapp") ? "I'll reach out on WhatsApp first, usually within a day." : "I'll get back to you soon, usually within a day."} />
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="card card-shadow space-y-8 p-6 sm:p-8">
+              <fieldset aria-describedby={errors.projectType ? "hire-type-error" : undefined}>
+                <legend className="label">What do you want me to build?</legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {PROJECT_TYPES.map(({ value, label, hint, icon: Icon }) => {
+                    const active = projectType === value;
+                    return (
+                      <label key={value} className={`relative flex cursor-pointer items-center gap-4 rounded-sm border p-4 transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${active ? "border-brand bg-brand-soft" : "border-border hover:border-border-strong"}`}>
+                        <input id={`hire-type-${value}`} type="radio" name="projectType" value={value} checked={active} onChange={() => { setProjectType(value); setErrors((x) => ({ ...x, projectType: undefined })); }} className="sr-only" />
+                        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-sm ${active ? "bg-brand text-brand-fg" : "bg-surface-raised text-fg-muted"}`}><Icon size={18} aria-hidden="true" /></span>
+                        <span>
+                          <span className="block text-sm font-medium">{label}</span>
+                          <span className="block text-sm text-fg-muted">{hint}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                {errors.projectType && <p id="hire-type-error" className="field-error">{errors.projectType}</p>}
+              </fieldset>
+
+              <div>
+                <label htmlFor="hire-description" className="label">Describe your project</label>
+                <textarea id="hire-description" value={description} onChange={(e) => { setDescription(e.target.value); if (errors.description) setErrors((x) => ({ ...x, description: undefined })); }} rows={5} placeholder="Who is it for, what should it do, and is there a deadline?" aria-invalid={!!errors.description} aria-describedby={errors.description ? "hire-description-error" : undefined} className="field" />
+                {errors.description && <p id="hire-description-error" className="field-error">{errors.description}</p>}
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="hire-name" className="label">Your name</label>
+                  <input id="hire-name" type="text" autoComplete="name" value={name} onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((x) => ({ ...x, name: undefined })); }} aria-invalid={!!errors.name} aria-describedby={errors.name ? "hire-name-error" : undefined} className="field" />
+                  {errors.name && <p id="hire-name-error" className="field-error">{errors.name}</p>}
+                </div>
+                <div>
+                  <label htmlFor="hire-email" className="label">Email</label>
+                  <input id="hire-email" onBlur={() => { if (email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim())) setErrors((x) => ({ ...x, email: "That email doesn't look right — check for typos." })); }} type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((x) => ({ ...x, email: undefined })); }} placeholder="you@example.com" aria-invalid={!!errors.email} aria-describedby={errors.email ? "hire-email-error" : undefined} className="field" />
+                  {errors.email && <p id="hire-email-error" className="field-error">{errors.email}</p>}
+                </div>
+                <div>
+                  <label htmlFor="hire-phone" className="label">Phone number <span className="hint">(optional)</span></label>
+                  <input id="hire-phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+234…" className="field" />
+                </div>
+                <div>
+                  <label htmlFor="hire-whatsapp" className="label">WhatsApp number <span className="hint">(optional)</span></label>
+                  <input id="hire-whatsapp" type="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} placeholder="+234…" className="field" />
+                </div>
+              </div>
+
+              <fieldset>
+                <legend className="label">How should I reach you? <span className="hint">Pick any that work</span></legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {CONTACT_OPTIONS.map((opt) => {
+                    const active = contactPrefs.includes(opt.value);
+                    return (
+                      <label key={opt.value} className={`flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${active ? "border-brand bg-brand-soft" : "border-border hover:border-border-strong"}`}>
+                        <input type="checkbox" checked={active} onChange={() => toggleContactPref(opt.value)} className="sr-only" />
+                        <span aria-hidden="true" className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border transition-colors duration-150 ${active ? "border-brand bg-brand text-brand-fg" : "border-border-strong"}`}>{active && <Check size={14} />}</span>
+                        <span>
+                          <span className="block text-sm font-medium">{opt.label}</span>
+                          <span className="block text-sm text-fg-muted">{opt.hint}</span>
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {error && <p role="alert" className="alert alert-error"><AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{error}</p>}
+
+              <div className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-fg-muted">Your details are only used to reply. <a href="/privacy" className="underline underline-offset-2 hover:text-fg">Privacy</a></p>
+                <button type="submit" disabled={submitting} className="btn btn-brand w-full sm:w-auto">
+                  {submitting ? <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Sending…</> : <>Send request <ArrowUpRight size={16} className="arrow" aria-hidden="true" /></>}
                 </button>
-              );
-            })}
-          </div>
+              </div>
+            </form>
+          )}
         </div>
-
-        {error && <p className="text-sm text-red-500">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-fg transition-transform hover:scale-[1.01] disabled:opacity-60"
-        >
-          {submitting ? "Sending..." : "Send request"}
-        </button>
-      </form>
-    </main><Footer /></div>
+      </div>
+    </main>
   );
 }

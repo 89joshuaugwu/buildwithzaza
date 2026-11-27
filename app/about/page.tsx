@@ -1,7 +1,63 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, GraduationCap, MapPin, Rocket } from "lucide-react";
-import { Footer } from "@/components/footer";
+import { SplitHeading } from "@/components/split-heading";
+import { Process } from "@/components/process";
+import { ContactCta } from "@/components/contact-cta";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
-const PRINCIPLES = ["Build for a specific person with a real problem.", "Make the useful path feel obvious.", "Ship the smallest complete version, then learn from use."];
+export const metadata: Metadata = { title: "About", description: "Joshua Ugwu — final-year Computer Science student at ESUT and an independent product builder from Enugu." };
 
-export default function AboutPage() { return <div className="site-grain"><main className="page-glow"><section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28"><p className="eyebrow">About Joshua</p><div className="mt-7 grid gap-12 lg:grid-cols-[1.2fr_.8fr]"><div><h1 className="max-w-3xl font-display text-5xl font-bold leading-[.9] tracking-[-.075em] sm:text-7xl">I&apos;m interested in the moment software becomes genuinely useful.</h1><p className="mt-8 max-w-2xl text-lg leading-8 text-fg-muted">I&apos;m Joshua Ugwu — a final-year Computer Science student at ESUT and an independent product builder from Enugu. I started by turning problems around me into software, then kept going: education tools, operational platforms, AI-assisted workflows, and ventures built for Nigeria.</p><Link href="/hire" className="button-primary mt-9">Work with me <ArrowUpRight size={17} /></Link></div><aside className="rounded-[1.5rem] border border-border bg-surface p-6 card-shadow"><div className="space-y-6"><div className="flex gap-4"><MapPin className="mt-1 text-brand" size={19}/><div><p className="font-bold">Based in Enugu</p><p className="mt-1 text-sm leading-6 text-fg-muted">Working with people and teams anywhere.</p></div></div><div className="flex gap-4"><GraduationCap className="mt-1 text-brand" size={19}/><div><p className="font-bold">Computer Science, ESUT</p><p className="mt-1 text-sm leading-6 text-fg-muted">Graduating August 2026.</p></div></div><div className="flex gap-4"><Rocket className="mt-1 text-brand" size={19}/><div><p className="font-bold">Builder by default</p><p className="mt-1 text-sm leading-6 text-fg-muted">I like ambiguity, systems, and getting things live.</p></div></div></div></aside></div></section><section className="border-y border-border bg-surface/60"><div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"><p className="eyebrow">How I work</p><div className="mt-9 grid gap-5 md:grid-cols-3">{PRINCIPLES.map((principle, index) => <article key={principle} className="rounded-2xl border border-border bg-bg p-6"><span className="font-mono text-xs text-brand">0{index + 1}</span><p className="mt-8 font-display text-2xl font-bold leading-tight tracking-[-.045em]">{principle}</p></article>)}</div></div></section></main><Footer /></div>; }
+const FACTS = [
+  { icon: MapPin, title: "Based in Enugu", body: "Working with people and teams anywhere." },
+  { icon: GraduationCap, title: "Computer Science, ESUT", body: "Graduating August 2026." },
+  { icon: Rocket, title: "Builder by default", body: "I like ambiguity, systems, and getting things live." },
+];
+
+export default function AboutPage() {
+  return (
+    <main>
+      <section className="hero-glow border-b border-border">
+        <div className="container-page grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:py-28">
+          <div className="lg:col-span-7">
+            <p className="eyebrow fade-up">About Joshua</p>
+            <SplitHeading text="I'm interested in the moment software becomes genuinely useful." highlight={["useful"]} className="display-lg mt-6" />
+            <p className="lead fade-up mt-8 max-w-2xl" style={{ ["--d" as string]: "520ms" }}>
+              I&apos;m Joshua Ugwu — a final-year Computer Science student at ESUT and an independent product builder from Enugu. I started by turning problems around me into software, then kept going: education tools, operational platforms, AI-assisted workflows, and ventures built for Nigeria.
+            </p>
+            <div className="fade-up mt-10 flex flex-wrap gap-3" style={{ ["--d" as string]: "600ms" }}>
+              <Link href="/hire" className="btn btn-primary group">Work with me <ArrowUpRight size={16} className="arrow" aria-hidden="true" /></Link>
+              <Link href="/projects" className="btn btn-secondary">See the work</Link>
+            </div>
+          </div>
+          <aside aria-label="Quick facts" className="fade-up lg:col-span-4 lg:col-start-9 lg:self-end" style={{ ["--d" as string]: "400ms" }}>
+            <ul className="card card-shadow divide-y divide-border">
+              {FACTS.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex gap-4 p-6">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-brand-soft text-brand"><Icon size={18} aria-hidden="true" /></span>
+                  <span>
+                    <span className="block font-medium">{title}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-fg-muted">{body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section aria-labelledby="story-title" className="container-page section">
+        <ScrollReveal className="grid gap-8 lg:grid-cols-12">
+          <h2 id="story-title" className="display-md lg:col-span-5">Shipping since before final year.</h2>
+          <div className="space-y-5 text-lg leading-relaxed text-fg-muted lg:col-span-6 lg:col-start-7">
+            <p>Somewhere between coursework and deadlines I started shipping real apps for real problems around me, and never really stopped.</p>
+            <p>Now I split my time between client work, my own ventures, and helping other Nigerian students build the same way — by doing it, not just reading about it.</p>
+          </div>
+        </ScrollReveal>
+      </section>
+
+      <div className="border-t border-border"><Process /></div>
+      <ContactCta />
+    </main>
+  );
+}

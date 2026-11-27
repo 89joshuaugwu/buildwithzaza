@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminPageHeader } from "@/components/admin/page-header";
+
 import { doc, setDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { db } from "@/lib/firebase/client";
@@ -16,11 +18,9 @@ export default function NewProjectPage() {
   }
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="font-display text-2xl font-bold text-fg">
-        New project
-      </h1>
-      <div className="mt-6">
+    <div className="max-w-3xl space-y-8">
+      <AdminPageHeader title="New project" back={{ href: "/admin/projects", label: "Projects" }} />
+      <div>
         <ProjectForm onSubmit={handleSubmit} />
       </div>
     </div>

@@ -6,70 +6,57 @@ import type { ReactNode } from "react";
 interface ScrollRevealProps {
   children: ReactNode;
   className?: string;
-  /** Stagger delay in seconds, for when several of these sit in sequence. */
+  /** Delay in seconds, for when several of these sit in sequence. */
   delay?: number;
   /** Use for a group wrapper whose children should stagger in one-by-one. */
   stagger?: boolean;
+  as?: "div" | "section" | "ul" | "ol" | "li";
 }
 
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
 const item: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
-  },
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT } },
 };
 
 const group: Variants = {
   hidden: {},
-  show: {
-    transition: { staggerChildren: 0.08 },
-  },
+  show: { transition: { staggerChildren: 0.06 } },
 };
 
 /**
- * Fade-and-rise on scroll into view, once. Falls back to a plain div with
- * no animation at all when the visitor has prefers-reduced-motion set —
- * not just a faster version of the same motion, genuinely static.
+ * Fade-and-rise on scroll into view, once. Renders a plain element with no
+ * animation at all for prefers-reduced-motion — genuinely static.
  */
-export function ScrollReveal({
-  children,
-  className,
-  delay = 0,
-  stagger = false,
-}: ScrollRevealProps) {
+export function ScrollReveal({ children, className, delay = 0, stagger = false, as = "div" }: ScrollRevealProps) {
   const reduceMotion = useReducedMotion();
-
   if (reduceMotion) {
-    return <div className={className}>{children}</div>;
+    const Tag = as;
+    return <Tag className={className}>{children}</Tag>;
   }
-
+  const MotionTag = motion[as];
   return (
-    <motion.div
+    <MotionTag
       className={className}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: "-80px" }}
+      viewport={{ once: true, margin: "-64px" }}
       variants={stagger ? group : item}
       transition={!stagger ? { delay } : undefined}
     >
       {children}
-    </motion.div>
+    </MotionTag>
   );
 }
 
 /** Child item for use inside a `stagger` ScrollReveal group. */
-export function RevealItem({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <motion.div className={className} variants={item}>
-      {children}
-    </motion.div>
-  );
+export function RevealItem({ children, className, as = "div" }: { children: ReactNode; className?: string; as?: "div" | "li" | "article" }) {
+  const reduceMotion = useReducedMotion();
+  if (reduceMotion) {
+    const Tag = as;
+    return <Tag className={className}>{children}</Tag>;
+  }
+  const MotionTag = motion[as];
+  return <MotionTag className={className} variants={item}>{children}</MotionTag>;
 }

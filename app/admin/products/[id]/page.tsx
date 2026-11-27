@@ -1,5 +1,9 @@
 "use client";
 
+import { AdminEmpty, AdminPageHeader, FormSkeleton } from "@/components/admin/page-header";
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
@@ -14,8 +18,12 @@ export default function EditProductPage() {
 
   useEffect(() => {
     async function load() {
+      try {
       const snap = await getDoc(doc(db, "products", params.id));
       if (snap.exists()) setData(snap.data() as ProductData);
+      } catch {
+        // fall through to the not-found state
+      }
       setLoading(false);
     }
     load();
@@ -30,20 +38,18 @@ export default function EditProductPage() {
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this product? Existing buyers keep their download link either way.")) return;
+    if (!confirm(`Delete "${data?.title}"? Existing buyers keep their download link either way.`)) return;
     await deleteDoc(doc(db, "products", params.id));
     router.push("/admin/products");
   }
 
-  if (loading) return <p className="text-fg-muted">Loading…</p>;
-  if (!data) return <p className="text-fg-muted">Not found.</p>;
+  if (loading) return <div className="max-w-3xl space-y-8"><AdminPageHeader title="Edit product" back={{ href: "/admin/products", label: "Shop" }} /><FormSkeleton /></div>;
+  if (!data) return <div className="max-w-3xl space-y-8"><AdminPageHeader title="Edit product" back={{ href: "/admin/products", label: "Shop" }} /><AdminEmpty icon={<SearchX size={20} aria-hidden="true" />} title="Not found" body="It may have been deleted, or the link is wrong." action={<Link href="/admin/products" className="btn btn-secondary btn-sm">Back to shop</Link>} /></div>;
 
   return (
-    <div className="max-w-xl">
-      <h1 className="font-display text-2xl font-bold text-fg">
-        Edit product
-      </h1>
-      <div className="mt-6">
+    <div className="max-w-3xl space-y-8">
+      <AdminPageHeader title="Edit product" back={{ href: "/admin/products", label: "Shop" }} />
+      <div>
         <ProductForm initial={data} onSubmit={handleSubmit} onDelete={handleDelete} />
       </div>
     </div>

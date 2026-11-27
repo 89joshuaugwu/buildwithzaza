@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminPageHeader } from "@/components/admin/page-header";
+
 import { addDoc, collection } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { auth, db } from "@/lib/firebase/client";
@@ -17,11 +19,9 @@ export default function NewProductPage() {
   }
 
   return (
-    <div className="max-w-xl">
-      <h1 className="font-display text-2xl font-bold text-fg">
-        New product
-      </h1>
-      <div className="mt-6">
+    <div className="max-w-3xl space-y-8">
+      <AdminPageHeader title="New product" back={{ href: "/admin/products", label: "Shop" }} />
+      <div>
         <ProductForm onSubmit={handleSubmit} />
       </div>
     </div>

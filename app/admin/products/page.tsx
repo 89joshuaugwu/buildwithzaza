@@ -4,62 +4,70 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
-import { Plus } from "lucide-react";
+import { Lock, Package, Plus } from "lucide-react";
 import type { ProductData } from "@/components/admin/product-form";
+import { AdminEmpty, AdminError, AdminPageHeader } from "@/components/admin/page-header";
 
 export default function AdminProductsPage() {
   const [items, setItems] = useState<(ProductData & { id: string })[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
-    const unsub = onSnapshot(
+    return onSnapshot(
       collection(db, "products"),
-      (snap) => {
-        setItems(
-          snap.docs.map(
-            (d) => ({ id: d.id, ...d.data() }) as ProductData & { id: string }
-          )
-        );
-        setLoaded(true);
-      },
-      () => setLoaded(true)
+      (snap) => { setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as ProductData & { id: string })); setStatus("ready"); },
+      () => setStatus("error")
     );
-    return unsub;
   }, []);
 
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold text-fg">Shop</h1>
-        <Link
-          href="/admin/products/new"
-          className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-fg"
-        >
-          <Plus size={16} /> New
-        </Link>
-      </div>
-
-      {loaded && items.length === 0 && (
-        <p className="mt-8 text-sm text-fg-muted">
-          Nothing listed yet — <code className="rounded bg-surface px-1.5 py-0.5 text-xs">/shop</code>{" "}
-          shows an &quot;opening soon&quot; message until you add one here.
-        </p>
+    <div className="space-y-8">
+      <AdminPageHeader
+        eyebrow="Commerce"
+        title="Shop"
+        description="Source code and resources listed on /shop."
+        actions={<Link href="/admin/products/new" className="btn btn-primary btn-sm"><Plus size={16} aria-hidden="true" /> New product</Link>}
+      />
+      {status === "loading" && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading">
+          {[0, 1, 2].map((i) => <div key={i} className="card p-2"><div className="skeleton aspect-[16/10] w-full rounded-md" /><div className="p-3"><div className="skeleton h-5 w-2/3" /><div className="skeleton mt-2 h-4 w-1/3" /></div></div>)}
+        </div>
       )}
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {items.map((p) => (
-          <Link
-            key={p.id}
-            href={`/admin/products/${p.id}`}
-            className="rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:border-accent"
-          >
-            <p className="text-sm font-semibold text-fg">{p.title}</p>
-            <p className="mt-1 font-mono text-xs text-fg-muted">
-              ₦{Number(p.price).toLocaleString()}
-            </p>
-          </Link>
-        ))}
-      </div>
+      {status === "error" && <AdminError message="Products couldn't load. Check your connection or that the Firestore rules are published." />}
+      {status === "ready" && items.length === 0 && (
+        <AdminEmpty
+          icon={<Package size={20} aria-hidden="true" />}
+          title="Nothing listed yet"
+          body={<>/shop shows an &ldquo;opening soon&rdquo; message until you add a product here.</>}
+          action={<Link href="/admin/products/new" className="btn btn-primary btn-sm"><Plus size={16} aria-hidden="true" /> List your first product</Link>}
+        />
+      )}
+      {status === "ready" && items.length > 0 && (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((p) => (
+            <li key={p.id}>
+              <Link href={`/admin/products/${p.id}`} className="group card card-interactive flex h-full flex-col p-2">
+                {p.previewImages?.[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={p.previewImages[0]} alt="" className="aspect-[16/10] w-full rounded-md object-cover object-top" loading="lazy" />
+                ) : (
+                  <span aria-hidden="true" className="grid aspect-[16/10] place-items-center rounded-md bg-surface-raised text-fg-muted"><Package size={24} /></span>
+                )}
+                <span className="flex flex-1 flex-col p-3">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="text-base font-medium">{p.title}</span>
+                    <span className={`shrink-0 text-xs font-medium ${p.published === false ? "text-fg-muted" : "text-success"}`}>{p.published === false ? "Draft" : "Published"}</span>
+                  </span>
+                  <span className="mt-1 flex items-center gap-2 text-sm text-fg-muted">
+                    {p.pricing === "free" ? "Free" : `₦${Number(p.price).toLocaleString()}`}
+                    {p.restricted && <><span aria-hidden="true">·</span><Lock size={12} aria-hidden="true" /> Restricted</>}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

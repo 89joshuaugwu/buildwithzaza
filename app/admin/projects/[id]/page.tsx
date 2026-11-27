@@ -1,5 +1,9 @@
 "use client";
 
+import { AdminEmpty, AdminPageHeader, FormSkeleton } from "@/components/admin/page-header";
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { doc, getDoc, setDoc, deleteDoc } from "firebase/firestore";
@@ -15,9 +19,13 @@ export default function EditProjectPage() {
 
   useEffect(() => {
     async function load() {
+      try {
       const snap = await getDoc(doc(db, "projects", params.id));
       if (snap.exists()) {
         setProject({ slug: snap.id, ...snap.data() } as Project);
+      }
+      } catch {
+        // fall through to the not-found state
       }
       setLoading(false);
     }
@@ -36,15 +44,13 @@ export default function EditProjectPage() {
     router.push("/admin/projects");
   }
 
-  if (loading) return <p className="text-fg-muted">Loading…</p>;
-  if (!project) return <p className="text-fg-muted">Not found.</p>;
+  if (loading) return <div className="max-w-3xl space-y-8"><AdminPageHeader title="Edit project" back={{ href: "/admin/projects", label: "Projects" }} /><FormSkeleton /></div>;
+  if (!project) return <div className="max-w-3xl space-y-8"><AdminPageHeader title="Edit project" back={{ href: "/admin/projects", label: "Projects" }} /><AdminEmpty icon={<SearchX size={20} aria-hidden="true" />} title="Project not found" body="It may have been deleted, or the link is wrong." action={<Link href="/admin/projects" className="btn btn-secondary btn-sm">Back to projects</Link>} /></div>;
 
   return (
-    <div className="max-w-2xl">
-      <h1 className="font-display text-2xl font-bold text-fg">
-        Edit project
-      </h1>
-      <div className="mt-6">
+    <div className="max-w-3xl space-y-8">
+      <AdminPageHeader title="Edit project" back={{ href: "/admin/projects", label: "Projects" }} />
+      <div>
         <ProjectForm
           initial={project}
           slugLocked

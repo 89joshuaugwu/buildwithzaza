@@ -1,5 +1,9 @@
 "use client";
 
+import { AdminEmpty, AdminPageHeader, FormSkeleton } from "@/components/admin/page-header";
+import Link from "next/link";
+import { SearchX } from "lucide-react";
+
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { doc, getDoc, updateDoc, deleteDoc } from "firebase/firestore";
@@ -17,8 +21,12 @@ export default function EditTestimonialPage() {
 
   useEffect(() => {
     async function load() {
+      try {
       const snap = await getDoc(doc(db, "testimonials", params.id));
       if (snap.exists()) setData(snap.data() as TestimonialData);
+      } catch {
+        // fall through to the not-found state
+      }
       setLoading(false);
     }
     load();
@@ -30,20 +38,18 @@ export default function EditTestimonialPage() {
   }
 
   async function handleDelete() {
-    if (!confirm("Delete this testimonial?")) return;
+    if (!confirm(`Delete the testimonial from ${data?.name ?? "this person"}? This can't be undone.`)) return;
     await deleteDoc(doc(db, "testimonials", params.id));
     router.push("/admin/testimonials");
   }
 
-  if (loading) return <p className="text-fg-muted">Loading…</p>;
-  if (!data) return <p className="text-fg-muted">Not found.</p>;
+  if (loading) return <div className="max-w-3xl space-y-8"><AdminPageHeader title="Edit testimonial" back={{ href: "/admin/testimonials", label: "Testimonials" }} /><FormSkeleton /></div>;
+  if (!data) return <div className="max-w-3xl space-y-8"><AdminPageHeader title="Edit testimonial" back={{ href: "/admin/testimonials", label: "Testimonials" }} /><AdminEmpty icon={<SearchX size={20} aria-hidden="true" />} title="Not found" body="It may have been deleted, or the link is wrong." action={<Link href="/admin/testimonials" className="btn btn-secondary btn-sm">Back to testimonials</Link>} /></div>;
 
   return (
-    <div className="max-w-xl">
-      <h1 className="font-display text-2xl font-bold text-fg">
-        Edit testimonial
-      </h1>
-      <div className="mt-6">
+    <div className="max-w-3xl space-y-8">
+      <AdminPageHeader title="Edit testimonial" back={{ href: "/admin/testimonials", label: "Testimonials" }} />
+      <div>
         <TestimonialForm
           initial={data}
           onSubmit={handleSubmit}

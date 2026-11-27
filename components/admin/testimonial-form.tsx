@@ -52,37 +52,37 @@ export function TestimonialForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} noValidate className="card space-y-6 p-6 sm:p-8">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-semibold text-fg">Name</label>
-          <input
+          <label htmlFor="testimonia-f1" className="label">Name</label>
+          <input id="testimonia-f1"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-fg">
+          <label htmlFor="testimonia-f2" className="label">
             Role{" "}
-            <span className="font-normal text-fg-muted">optional</span>
+            <span className="hint">optional</span>
           </label>
-          <input
+          <input id="testimonia-f2"
             value={role}
             onChange={(e) => setRole(e.target.value)}
             placeholder="e.g. Chapel administrator"
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-fg">Quote</label>
-        <textarea
+        <label htmlFor="testimonia-f3" className="label">Quote</label>
+        <textarea id="testimonia-f3"
           value={quote}
           onChange={(e) => setQuote(e.target.value)}
           rows={4}
-          className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
       </div>
 
@@ -93,20 +93,20 @@ export function TestimonialForm({
         label="Photo (optional)"
       />
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="alert alert-error">{error}</p>}
 
-      <div className="flex items-center gap-3">
+      <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap items-center gap-3 rounded-b-md border-t border-border bg-surface/95 px-6 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-fg disabled:opacity-60"
+          className="btn btn-primary"
         >
-          {saving ? "Saving..." : "Save testimonial"}
+          {saving ? "Saving…" : "Save testimonial"}
         </button>
         <button
           type="button"
           onClick={() => router.push("/admin/testimonials")}
-          className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-fg hover:border-accent"
+          className="btn btn-secondary"
         >
           Cancel
         </button>
@@ -114,7 +114,7 @@ export function TestimonialForm({
           <button
             type="button"
             onClick={onDelete}
-            className="ml-auto text-sm font-semibold text-red-500 hover:underline"
+            className="btn btn-danger ml-auto"
           >
             Delete
           </button>

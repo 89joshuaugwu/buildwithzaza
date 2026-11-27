@@ -1,11 +1,58 @@
 "use client";
+
+/* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
-export function MediaCarousel({ images, title, className = "" }: { images: string[]; title: string; className?: string }) {
+export function MediaCarousel({ images, title, className = "", priority = false }: { images: string[]; title: string; className?: string; priority?: boolean }) {
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
-  useEffect(() => { if (images.length < 2 || reduceMotion) return; const timer = window.setInterval(() => setActive((current) => (current + 1) % images.length), 3800); return () => window.clearInterval(timer); }, [images.length, reduceMotion]);
+
+  useEffect(() => {
+    if (images.length < 2 || reduceMotion || paused) return;
+    const timer = window.setInterval(() => setActive((c) => (c + 1) % images.length), 4200);
+    return () => window.clearInterval(timer);
+  }, [images.length, reduceMotion, paused]);
+
   if (!images.length) return null;
-  return <div className={`group relative overflow-hidden ${className}`}><AnimatePresence mode="wait">{images.map((image, index) => index === active && <motion.img key={image} initial={reduceMotion ? false : { opacity: 0, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} exit={reduceMotion ? undefined : { opacity: 0 }} transition={{ duration: .45, ease: [0.16, 1, .3, 1] }} src={image} alt={`${title} preview ${index + 1}`} className="h-full w-full object-cover object-top" />)}</AnimatePresence>{images.length > 1 && <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-ink/55 px-2 py-1.5 backdrop-blur"><span className="sr-only">Image {active + 1} of {images.length}</span>{images.map((image, index) => <button key={image} type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setActive(index); }} aria-label={`View image ${index + 1}`} className={`h-1.5 rounded-full transition-all ${active === index ? "w-5 bg-white" : "w-1.5 bg-white/50"}`} />)}</div>}</div>;
+  return (
+    <div
+      className={`group/carousel relative overflow-hidden ${className}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <AnimatePresence initial={false}>
+        <motion.img
+          key={images[active]}
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.7, 0, 0.84, 0] } }}
+          src={images[active]}
+          alt={`${title} screen ${active + 1} of ${images.length}`}
+          loading={priority && active === 0 ? "eager" : "lazy"}
+          decoding="async"
+          className="zoom-media absolute inset-0 h-full w-full object-cover object-top"
+        />
+      </AnimatePresence>
+      {images.length > 1 && (
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-white/15 bg-ink/70 px-1 py-0.5">
+          {images.map((image, index) => (
+            <button
+              key={image}
+              type="button"
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); setActive(index); }}
+              aria-label={`Show screen ${index + 1}`}
+              aria-current={active === index ? "true" : undefined}
+              className="grid h-6 w-6 place-items-center"
+            >
+              <span className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 ${active === index ? "w-4 bg-white" : "w-1.5 bg-white/50"}`} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

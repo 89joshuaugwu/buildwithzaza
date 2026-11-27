@@ -1,5 +1,23 @@
+import type { Metadata } from "next";
 import { ProjectsGrid } from "@/components/projects-grid";
-import { Footer } from "@/components/footer";
+import { SplitHeading } from "@/components/split-heading";
 import { getProjects } from "@/lib/data/get-projects";
+
 export const revalidate = 60;
-export default async function ProjectsPage() { const projects = await getProjects(); return <div className="site-grain"><main className="page-glow"><section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8"><p className="eyebrow">Work archive</p><h1 className="mt-6 max-w-3xl font-display text-5xl font-bold leading-[.9] tracking-[-.075em] sm:text-7xl">A record of things I&apos;ve made work.</h1><p className="mt-6 max-w-xl text-lg leading-8 text-fg-muted">{projects.length} projects across client operations, student systems, AI tools, and independent ventures. Browse the decisions behind each one.</p><ProjectsGrid projects={projects} /></section></main><Footer /></div>; }
+export const metadata: Metadata = { title: "Work", description: "Client platforms, student systems, AI tools and independent ventures built by Joshua Ugwu." };
+
+export default async function ProjectsPage() {
+  const projects = await getProjects();
+  return (
+    <main className="hero-glow">
+      <section className="container-page pb-24 pt-16 sm:pt-20">
+        <p className="eyebrow fade-up">Work archive</p>
+        <SplitHeading text="A record of things I've made work." className="display-lg mt-6 max-w-4xl" />
+        <p className="lead fade-up mt-6 max-w-2xl" style={{ ["--d" as string]: "360ms" }}>
+          {projects.length} projects across client operations, student systems, AI tools, and independent ventures. Open any one to see the decisions behind it.
+        </p>
+        <ProjectsGrid projects={projects} />
+      </section>
+    </main>
+  );
+}

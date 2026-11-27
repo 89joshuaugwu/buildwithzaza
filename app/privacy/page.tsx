@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
-  title: "Privacy policy | buildwithzaza",
+  title: "Privacy policy",
   description: "What personal data buildwithzaza collects, why, where it is stored, and how to have it deleted.",
 };
 
@@ -64,19 +63,30 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
 ];
 
 export default function PrivacyPage() {
-  return <div className="site-grain"><main className="page-glow">
-    <article className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:py-28">
-      <p className="eyebrow">Privacy</p>
-      <h1 className="mt-6 font-display text-5xl font-bold leading-[.9] tracking-[-.07em] sm:text-6xl">Privacy policy</h1>
-      <p className="mt-6 text-lg leading-8 text-fg-muted">The short version: I only collect what you send me through the forms and the shop, I use it to reply and deliver, and I never sell it.</p>
-      <p className="mt-3 font-mono text-xs text-fg-muted">Last updated {UPDATED}</p>
-      <div className="mt-12 space-y-10">
-        {SECTIONS.map((s) => <section key={s.title}>
-          <h2 className="font-display text-2xl font-bold tracking-[-.045em]">{s.title}</h2>
-          <div className="mt-3 space-y-3 leading-7 text-fg-muted [&_a]:font-semibold [&_a]:text-brand [&_a:hover]:underline [&_strong]:text-fg [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">{s.body}</div>
-        </section>)}
+  return <main className="hero-glow">
+    <article className="container-page grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:py-24">
+      <header className="lg:col-span-4">
+        <div className="lg:sticky lg:top-28">
+          <p className="eyebrow fade-up">Privacy</p>
+          <h1 className="display-lg fade-up mt-6" style={{ ["--d" as string]: "80ms" }}>Privacy policy</h1>
+          <p className="lead fade-up mt-6" style={{ ["--d" as string]: "160ms" }}>The short version: I only collect what you send me through the forms and the shop, I use it to reply and deliver, and I never sell it.</p>
+          <p className="mt-4 text-xs text-fg-muted">Last updated {UPDATED}</p>
+          <nav aria-label="On this page" className="mt-8 hidden border-t border-border pt-6 lg:block">
+            <ol className="space-y-2 text-sm">
+              {SECTIONS.map((s, i) => <li key={s.title}><a href={`#s-${i}`} className="text-fg-muted hover:text-fg">{s.title}</a></li>)}
+            </ol>
+          </nav>
+        </div>
+      </header>
+      <div className="lg:col-span-7 lg:col-start-6">
+        <div className="divide-y divide-border border-y border-border">
+          {SECTIONS.map((s, i) => <section key={s.title} id={`s-${i}`} className="scroll-mt-28 py-8">
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">{s.title}</h2>
+            <div className="mt-4 max-w-[65ch] space-y-3 text-base leading-relaxed text-fg-muted [&_a]:font-medium [&_a]:text-brand [&_a:hover]:underline [&_strong]:font-medium [&_strong]:text-fg [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">{s.body}</div>
+          </section>)}
+        </div>
+        <p className="mt-10 text-base text-fg-muted">Questions? <Link href="/contact" className="font-medium text-brand hover:underline">Send me a message</Link>.</p>
       </div>
-      <p className="mt-14 text-sm text-fg-muted">Questions? <Link href="/contact" className="font-semibold text-brand hover:underline">Send me a message</Link>.</p>
     </article>
-  </main><Footer /></div>;
+  </main>;
 }

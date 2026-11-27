@@ -96,56 +96,56 @@ export function ProjectForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} noValidate className="card space-y-6 p-6 sm:p-8">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-semibold text-fg">Title</label>
-          <input
+          <label htmlFor="projectfor-f1" className="label">Title</label>
+          <input id="projectfor-f1"
             value={title}
             onChange={(e) => handleTitleChange(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-fg">
+          <label htmlFor="projectfor-f2" className="label">
             Slug{" "}
             {slugLocked && (
-              <span className="font-normal text-fg-muted">
+              <span className="hint">
                 (locked — this is the URL, delete + recreate to change it)
               </span>
             )}
           </label>
-          <input
+          <input id="projectfor-f2"
             value={slug}
             disabled={slugLocked}
             onChange={(e) => {
               setSlugTouched(true);
               setSlug(e.target.value);
             }}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent disabled:opacity-60"
+            className="field"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-fg">Summary</label>
-        <textarea
+        <label htmlFor="projectfor-f3" className="label">Summary</label>
+        <textarea id="projectfor-f3"
           value={summary}
           onChange={(e) => setSummary(e.target.value)}
           rows={2}
-          className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-3">
         <div>
-          <label className="block text-sm font-semibold text-fg">
+          <label htmlFor="projectfor-f4" className="label">
             Category
           </label>
-          <select
+          <select id="projectfor-f4"
             value={category}
             onChange={(e) => setCategory(e.target.value as ProjectCategory)}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           >
             <option value="product">Own build</option>
             <option value="client">Client work</option>
@@ -154,32 +154,32 @@ export function ProjectForm({
           </select>
         </div>
         <div>
-          <label className="block text-sm font-semibold text-fg">
+          <label htmlFor="projectfor-f5" className="label">
             Order
           </label>
-          <input
+          <input id="projectfor-f5"
             type="number"
             value={order}
             onChange={(e) => setOrder(Number(e.target.value))}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           />
         </div>
-        <div className="flex items-end gap-4 pb-3">
-          <label className="flex items-center gap-2 text-sm text-fg">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 sm:pb-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-fg">
             <input
               type="checkbox"
               checked={featured}
               onChange={(e) => setFeatured(e.target.checked)}
-              className="h-4 w-4 rounded border-border accent-[var(--color-accent)]"
+              className="check"
             />
             Featured
           </label>
-          <label className="flex items-center gap-2 text-sm text-fg">
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-fg">
             <input
               type="checkbox"
               checked={ventureSpotlight}
               onChange={(e) => setVentureSpotlight(e.target.checked)}
-              className="h-4 w-4 rounded border-border accent-[var(--color-accent)]"
+              className="check"
             />
             Venture
           </label>
@@ -187,37 +187,37 @@ export function ProjectForm({
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-fg">
+        <label htmlFor="projectfor-f6" className="label">
           Stack{" "}
-          <span className="font-normal text-fg-muted">comma-separated</span>
+          <span className="hint">comma-separated</span>
         </label>
-        <input
+        <input id="projectfor-f6"
           value={stack}
           onChange={(e) => setStack(e.target.value)}
           placeholder="Next.js, Firebase, TypeScript"
-          className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-semibold text-fg">
+          <label htmlFor="projectfor-f7" className="label">
             Live URL
           </label>
-          <input
+          <input id="projectfor-f7"
             value={liveUrl}
             onChange={(e) => setLiveUrl(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-fg">
+          <label htmlFor="projectfor-f8" className="label">
             Repo URL
           </label>
-          <input
+          <input id="projectfor-f8"
             value={repoUrl}
             onChange={(e) => setRepoUrl(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+            className="field"
           />
         </div>
       </div>
@@ -225,56 +225,56 @@ export function ProjectForm({
       <ImageUpload urls={images} onChange={setImages} label="Screenshots" />
 
       <div>
-        <label className="block text-sm font-semibold text-fg">
+        <label htmlFor="projectfor-f9" className="label">
           The problem{" "}
-          <span className="font-normal text-fg-muted">
+          <span className="hint">
             optional — case study depth
           </span>
         </label>
-        <textarea
+        <textarea id="projectfor-f9"
           value={problem}
           onChange={(e) => setProblem(e.target.value)}
           rows={2}
-          className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
       </div>
       <div>
-        <label className="block text-sm font-semibold text-fg">
+        <label htmlFor="projectfor-f10" className="label">
           The approach
         </label>
-        <textarea
+        <textarea id="projectfor-f10"
           value={approach}
           onChange={(e) => setApproach(e.target.value)}
           rows={2}
-          className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
       </div>
       <div>
-        <label className="block text-sm font-semibold text-fg">
+        <label htmlFor="projectfor-f11" className="label">
           Where it stands
         </label>
-        <textarea
+        <textarea id="projectfor-f11"
           value={outcome}
           onChange={(e) => setOutcome(e.target.value)}
           rows={2}
-          className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg outline-none focus:border-accent"
+          className="field"
         />
       </div>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="alert alert-error">{error}</p>}
 
-      <div className="flex items-center gap-3">
+      <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex flex-wrap items-center gap-3 rounded-b-md border-t border-border bg-surface/95 px-6 py-4 sm:-mx-8 sm:-mb-8 sm:px-8">
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-fg disabled:opacity-60"
+          className="btn btn-primary"
         >
-          {saving ? "Saving..." : "Save project"}
+          {saving ? "Saving…" : "Save project"}
         </button>
         <button
           type="button"
           onClick={() => router.push("/admin/projects")}
-          className="rounded-full border border-border px-6 py-3 text-sm font-semibold text-fg hover:border-accent"
+          className="btn btn-secondary"
         >
           Cancel
         </button>
@@ -282,7 +282,7 @@ export function ProjectForm({
           <button
             type="button"
             onClick={onDelete}
-            className="ml-auto text-sm font-semibold text-red-500 hover:underline"
+            className="btn btn-danger ml-auto"
           >
             Delete
           </button>

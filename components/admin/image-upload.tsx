@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+/* eslint-disable @next/next/no-img-element */
+import { useId, useState } from "react";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { Loader2, Upload, X } from "lucide-react";
+import { ImagePlus, Loader2, X } from "lucide-react";
 
 interface ImageUploadProps {
   urls: string[];
@@ -11,14 +12,11 @@ interface ImageUploadProps {
   label?: string;
 }
 
-export function ImageUpload({
-  urls,
-  onChange,
-  multiple = true,
-  label = "Images",
-}: ImageUploadProps) {
+export function ImageUpload({ urls, onChange, multiple = true, label = "Images" }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
+  const id = useId();
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
@@ -44,41 +42,34 @@ export function ImageUpload({
 
   return (
     <div>
-      <label className="block text-sm font-semibold text-fg">{label}</label>
-      <div className="mt-2 flex flex-wrap gap-3">
+      <p className="label" id={`${id}-label`}>{label}</p>
+      <ul className="mt-2 flex flex-wrap gap-3" aria-labelledby={`${id}-label`}>
         {urls.map((url, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <div
-            key={url}
-            className="relative h-20 w-20 overflow-hidden rounded-lg border border-border"
-          >
-            <img src={url} alt="" className="h-full w-full object-cover" />
-            <button
-              type="button"
-              onClick={() => removeAt(i)}
-              className="absolute right-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-ink/80 text-white"
-            >
-              <X size={12} />
+          <li key={url} className="group relative h-24 w-24 overflow-hidden rounded-sm border border-border bg-surface-raised">
+            <img src={url} alt={`${label} ${i + 1}`} className="h-full w-full object-cover" />
+            {multiple && i === 0 && <span className="absolute bottom-1 left-1 rounded-[4px] bg-ink/80 px-1.5 py-0.5 text-xs text-white">Cover</span>}
+            <button type="button" onClick={() => removeAt(i)} aria-label={`Remove ${label.toLowerCase()} ${i + 1}`} className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-ink/80 text-white hover:bg-danger">
+              <X size={14} aria-hidden="true" />
             </button>
-          </div>
+          </li>
         ))}
-        <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border text-fg-muted hover:border-accent">
-          {uploading ? (
-            <Loader2 size={18} className="animate-spin" />
-          ) : (
-            <Upload size={18} />
-          )}
-          <span className="text-[10px]">{uploading ? "..." : "Add"}</span>
-          <input
-            type="file"
-            accept="image/*"
-            multiple={multiple}
-            className="hidden"
-            onChange={(e) => handleFiles(e.target.files)}
-          />
-        </label>
-      </div>
-      {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
+        {(multiple || urls.length === 0 || uploading) && (
+          <li>
+            <label
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => { e.preventDefault(); setDragging(false); handleFiles(e.dataTransfer.files); }}
+              className={`flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-sm border border-dashed text-fg-muted transition-colors duration-150 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand ${dragging ? "border-brand bg-brand-soft text-brand" : "border-border-strong hover:border-brand hover:text-brand"}`}
+            >
+              {uploading ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : <ImagePlus size={20} aria-hidden="true" />}
+              <span className="text-xs font-medium">{uploading ? "Uploading" : urls.length && !multiple ? "Replace" : "Add"}</span>
+              <input type="file" accept="image/*" multiple={multiple} className="sr-only" disabled={uploading} aria-labelledby={`${id}-label`} onChange={(e) => handleFiles(e.target.files)} />
+            </label>
+          </li>
+        )}
+      </ul>
+      {multiple && urls.length > 1 && <p className="field-help">The first image is used as the cover.</p>}
+      {error && <p role="alert" className="field-error">{error}</p>}
     </div>
   );
 }
