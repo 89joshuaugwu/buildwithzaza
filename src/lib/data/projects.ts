@@ -26,6 +26,7 @@ export interface Project {
 export const PROJECTS: Project[] = [
   {
     slug: "acadegrade-v2",
+    images: ["/studio/acadegrade-v2.webp"],
     title: "AcadeGrade v2",
     summary:
       "AI-assisted CGPA calculator and grading system for Nigerian universities — OCR result parsing, forecasting, and what-if simulation.",
@@ -40,7 +41,7 @@ export const PROJECTS: Project[] = [
     approach:
       "A multi-provider AI pipeline: Gemini reads uploaded result PDFs via OCR, Groq powers instant what-if simulations, DeepSeek handles forecasting and insights. Smart Firestore caching means switching tabs never re-triggers an API call.",
     outcome:
-      "Submitted as a CSC 499 final year project and running as a real, live tool students use today — not a demo.",
+      "AcadeGrade began as my CSC 499 final year project. Students can now use it to track their grades and plan their next semester.",
   },
   {
     slug: "rollmark",
@@ -96,6 +97,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "accompadi",
+    images: ["/studio/accompadi.webp"],
     title: "AccomPadi",
     summary:
       "Accommodation marketplace connecting Nigerian university students with verified housing agents.",
@@ -112,6 +114,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "reelnix",
+    images: ["/studio/reelnix-player.webp"],
     title: "ReelNix",
     summary:
       "Content discovery and download platform — movies, series, and educational material in one place.",

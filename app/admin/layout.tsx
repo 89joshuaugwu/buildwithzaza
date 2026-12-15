@@ -53,7 +53,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen bg-bg lg:flex">
       <a href="#admin-main" className="skip-link">Skip to content</a>
-      <AdminNav user={user} />
+      <AdminNav key={pathname} user={user} />
       <main id="admin-main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
         <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10 lg:py-12">{children}</div>
       </main>

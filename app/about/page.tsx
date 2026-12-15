@@ -1,62 +1,115 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, GraduationCap, MapPin, Rocket } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
+import { getBrandAssets } from "@/lib/data/get-brand";
 import { SplitHeading } from "@/components/split-heading";
 import { Process } from "@/components/process";
 import { ContactCta } from "@/components/contact-cta";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { Orbit } from "@/components/orbit";
+import { HeroSceneLoader } from "@/components/three/hero-scene-loader";
 
-export const metadata: Metadata = { title: "About", description: "Joshua Ugwu — final-year Computer Science student at ESUT and an independent product builder from Enugu." };
+export const revalidate = 60;
+export const metadata: Metadata = {
+  title: "About Joshua",
+  description:
+    "From a campus grading tool to software for developers. Meet Joshua Ugwu, the independent product engineer behind BuildWithZaza in Enugu, Nigeria.",
+};
 
-const FACTS = [
-  { icon: MapPin, title: "Based in Enugu", body: "Working with people and teams anywhere." },
-  { icon: GraduationCap, title: "Computer Science, ESUT", body: "Graduating August 2026." },
-  { icon: Rocket, title: "Builder by default", body: "I like ambiguity, systems, and getting things live." },
-];
-
-export default function AboutPage() {
+export default async function AboutPage() {
+  const profile = await getBrandAssets();
+  // Keep legacy, time-specific ESUT announcements out of the current biography.
+  const outdated = /\b(?:graduating|final[ -]year)\b.*\baug(?:ust)?\s+2026\b/i;
+  const bio =
+    profile.bio && !outdated.test(profile.bio)
+      ? profile.bio
+      : "I’m Joshua Chimaobi Ugwu, the engineer behind BuildWithZaza. From Enugu, Nigeria, I design and build software for students, developers and businesses.";
+  const current =
+    profile.currentlyBuilding && !outdated.test(profile.currentlyBuilding)
+      ? profile.currentlyBuilding
+      : undefined;
   return (
     <main>
-      <section className="hero-glow border-b border-border">
-        <div className="container-page grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:py-28">
-          <div className="lg:col-span-7">
-            <p className="eyebrow fade-up">About Joshua</p>
-            <SplitHeading text="I'm interested in the moment software becomes genuinely useful." highlight={["useful"]} className="display-lg mt-6" />
-            <p className="lead fade-up mt-8 max-w-2xl" style={{ ["--d" as string]: "520ms" }}>
-              I&apos;m Joshua Ugwu — a final-year Computer Science student at ESUT and an independent product builder from Enugu. I started by turning problems around me into software, then kept going: education tools, operational platforms, AI-assisted workflows, and ventures built for Nigeria.
-            </p>
-            <div className="fade-up mt-10 flex flex-wrap gap-3" style={{ ["--d" as string]: "600ms" }}>
-              <Link href="/hire" className="btn btn-primary group">Work with me <ArrowUpRight size={16} className="arrow" aria-hidden="true" /></Link>
-              <Link href="/projects" className="btn btn-secondary">See the work</Link>
+      <section className="hero-glow border-b">
+        <div className="container-page grid items-center gap-8 py-16 lg:grid-cols-2 lg:py-24">
+          <div>
+            <p className="eyebrow fade-up">About me</p>
+            <SplitHeading text="Hi, I’m Joshua." className="display-lg mt-6" />
+            <p className="lead fade-up mt-7 max-w-xl">{bio}</p>
+            <div className="fade-up mt-9 flex flex-wrap items-center gap-4">
+              <Link href="/hire" className="btn btn-brand">
+                Work with me <ArrowUpRight size={17} className="arrow" />
+              </Link>
+              {profile.resumeUrl ? (
+                <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
+                  <Download size={16} />
+                  Résumé
+                </a>
+              ) : (
+                <Link href="/projects" className="btn btn-secondary">
+                  See my work
+                </Link>
+              )}
             </div>
           </div>
-          <aside aria-label="Quick facts" className="fade-up lg:col-span-4 lg:col-start-9 lg:self-end" style={{ ["--d" as string]: "400ms" }}>
-            <ul className="card card-shadow divide-y divide-border">
-              {FACTS.map(({ icon: Icon, title, body }) => (
-                <li key={title} className="flex gap-4 p-6">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-sm bg-brand-soft text-brand"><Icon size={18} aria-hidden="true" /></span>
-                  <span>
-                    <span className="block font-medium">{title}</span>
-                    <span className="mt-1 block text-sm leading-relaxed text-fg-muted">{body}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </aside>
+          <div className="about-art mx-auto w-full max-w-xl">
+            <Orbit />
+            <HeroSceneLoader />
+          </div>
         </div>
       </section>
-
-      <section aria-labelledby="story-title" className="container-page section">
+      <section className="container-page section">
         <ScrollReveal className="grid gap-8 lg:grid-cols-12">
-          <h2 id="story-title" className="display-md lg:col-span-5">Shipping since before final year.</h2>
-          <div className="space-y-5 text-lg leading-relaxed text-fg-muted lg:col-span-6 lg:col-start-7">
-            <p>Somewhere between coursework and deadlines I started shipping real apps for real problems around me, and never really stopped.</p>
-            <p>Now I split my time between client work, my own ventures, and helping other Nigerian students build the same way — by doing it, not just reading about it.</p>
+          <div className="lg:col-span-5">
+            <p className="eyebrow">Background</p>
+            <h2 className="display-md mt-5">It started on campus.</h2>
+          </div>
+          <div className="space-y-6 text-lg leading-relaxed text-fg-muted lg:col-span-6 lg:col-start-7">
+            <p>
+              While studying Computer Science at Enugu State University of Science and Technology, I kept seeing
+              students work out their grades by hand. A single question could mean rebuilding a spreadsheet.
+              What grades would I need next semester to reach my target?
+            </p>
+            <p>
+              That question became{" "}
+              <Link className="text-brand underline" href="/projects/acadegrade-v2">
+                AcadeGrade
+              </Link>
+              . Another problem, taking attendance in crowded lecture halls, led to{" "}
+              <Link className="text-brand underline" href="/projects/rollmark">
+                RollMark
+              </Link>
+              . My first paid project was a website for the Holy Spirit Chapel at ESUT.
+            </p>
+            <p>
+              These days I split my time between client projects, independent products and tools I use in my own
+              development work.
+            </p>
           </div>
         </ScrollReveal>
       </section>
-
-      <div className="border-t border-border"><Process /></div>
+      {(current || !!profile.buildLog?.length) && (
+        <section className="border-y bg-surface">
+          <div className="container-page section grid gap-8 lg:grid-cols-2">
+            <div>
+              <p className="eyebrow">Build log</p>
+              <h2 className="display-md mt-5">{current || "Project notes."}</h2>
+            </div>
+            <ul className="divide-y border-y">
+              {profile.buildLog?.slice(0, 4).map(({ cmd, detail, status }, i) => (
+                <li key={i} className="flex items-center justify-between gap-6 py-5">
+                  <div>
+                    <h3 className="text-lg">{cmd}</h3>
+                    <p className="mt-2 text-fg-muted">{detail}</p>
+                  </div>
+                  <span className="fine text-brand">{status}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      <Process />
       <ContactCta />
     </main>
   );

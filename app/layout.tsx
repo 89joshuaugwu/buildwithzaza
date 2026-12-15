@@ -4,21 +4,21 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { SiteChrome } from "@/components/site-chrome";
 import { getBrandAssets } from "@/lib/data/get-brand";
 import "./globals.css";
+import "./studio.css";
 
 export const revalidate = 60;
 
 // Self-hosted variable fonts (SIL OFL) — no build-time network fetch.
 const inter = localFont({ src: "./fonts/inter-var.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
-const outfit = localFont({ src: "./fonts/outfit-var.woff2", weight: "100 900", variable: "--font-outfit", display: "swap" });
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://buildwithzaza.vercel.app").replace(/\/$/, "");
-const TITLE = "buildwithzaza | Joshua Ugwu — Product engineer, Enugu NG";
-const DESCRIPTION = "Joshua Ugwu is a product-minded software engineer building useful platforms for the Nigerian market.";
+const TITLE = "Joshua Ugwu · Product Engineer | BuildWithZaza";
+const DESCRIPTION = "Explore web apps, developer tools and independent ventures by Joshua Ugwu, a product engineer based in Enugu, Nigeria.";
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c1016" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f6fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0a10" },
   ],
 };
 
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const faviconUrl = brand.faviconUrl ? brand.faviconUrl.replace("/upload/", `/upload/c_fill,w_${faviconZoom},h_${faviconZoom},g_auto/r_${brand.faviconRadius ?? 0}/c_fill,w_128,h_128,g_center/f_png/`) : undefined;
   return {
     metadataBase: new URL(SITE_URL),
-    title: { default: TITLE, template: "%s | buildwithzaza" },
+    title: { default: TITLE, template: "%s | BuildWithZaza" },
     description: DESCRIPTION,
     icons: faviconUrl
       ? { icon: faviconUrl, apple: "/apple-touch-icon-180.png" }
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
           ],
           apple: "/apple-touch-icon-180.png",
         },
-    openGraph: { type: "website", siteName: "buildwithzaza", title: TITLE, description: DESCRIPTION, url: SITE_URL, images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "buildwithzaza" }] },
+    openGraph: { type: "website", siteName: "buildwithzaza", title: TITLE, description: DESCRIPTION, url: SITE_URL, images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Joshua Ugwu, product engineer in Enugu, Nigeria" }] },
     twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og-image.png"] },
   };
 }
@@ -51,9 +51,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const brand = await getBrandAssets();
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
       <body className="bg-bg text-fg antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
           <SiteChrome brand={{ logoUrl: brand.logoUrl, logoScale: brand.logoScale, logoRadius: brand.logoRadius }}>{children}</SiteChrome>
         </ThemeProvider>
       </body>

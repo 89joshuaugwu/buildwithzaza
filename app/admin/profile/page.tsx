@@ -139,7 +139,7 @@ export default function AdminProfilePage() {
         <section aria-labelledby="about-title" className="card space-y-6 p-6 sm:p-8">
           <div>
             <h2 id="about-title" className="font-display text-xl font-semibold">About you</h2>
-            <p className="mt-1 text-sm text-fg-muted">Shown in the home page hero.</p>
+            <p className="mt-1 text-sm text-fg-muted">Your bio and build log appear on About. The résumé also appears on the home page.</p>
           </div>
           <div>
             <label htmlFor="profile-bio" className="label">Bio</label>
@@ -147,8 +147,8 @@ export default function AdminProfilePage() {
           </div>
           <div>
             <label htmlFor="profile-building" className="label">Currently building</label>
-            <input id="profile-building" type="text" value={currentlyBuilding} onChange={(e) => setCurrentlyBuilding(e.target.value)} placeholder="Final year, ESUT — Aug 2026" className="field" />
-            <p className="field-help">The headline of the &ldquo;Right now&rdquo; card on the home page.</p>
+            <input id="profile-building" type="text" value={currentlyBuilding} onChange={(e) => setCurrentlyBuilding(e.target.value)} placeholder="Example: Making AcadeGrade easier to use" className="field" />
+            <p className="field-help">The heading above your build log on About.</p>
           </div>
           <FileUpload url={resumeUrl} fileName={resumeName} onChange={(url, name) => { setResumeUrl(url); setResumeName(name ?? ""); }} label="Resume (PDF)" accept="application/pdf" />
         </section>
@@ -156,8 +156,8 @@ export default function AdminProfilePage() {
         <section aria-labelledby="log-title" className="card p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h2 id="log-title" className="font-display text-xl font-semibold">Right-now card steps</h2>
-              <p className="mt-1 text-sm text-fg-muted">Up to four lines shown under &ldquo;Currently building&rdquo; on the home page.</p>
+              <h2 id="log-title" className="font-display text-xl font-semibold">Build log</h2>
+              <p className="mt-1 text-sm text-fg-muted">Up to four recent notes appear on About.</p>
             </div>
             <button type="button" onClick={addLine} className="btn btn-secondary btn-sm"><Plus size={16} aria-hidden="true" /> Add line</button>
           </div>

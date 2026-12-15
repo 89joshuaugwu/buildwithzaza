@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { db } from "@/lib/firebase/client";
 import { AlertCircle, Check, Download, ExternalLink, Loader2, Lock, Package, RotateCcw, X } from "lucide-react";
 import { MediaCarousel } from "@/components/media-carousel";
+import { SectionArt } from "@/components/section-art";
 import { SplitHeading } from "@/components/split-heading";
 
 interface Product {
@@ -136,14 +137,19 @@ export default function ShopPage() {
   }
 
   return (
-    <main className="hero-glow">
+    <main className="hero-glow store">
       <Script src="https://js.paystack.co/v1/inline.js" strategy="lazyOnload" />
       <div className="container-page pb-24 pt-16 sm:pt-20">
+        <div className="page-intro">
+          <div>
         <p className="eyebrow fade-up">Digital products</p>
-        <SplitHeading text="Source code you can build on." className="display-lg mt-6 max-w-4xl" />
+        <SplitHeading text="Code shop." className="display-lg mt-6 max-w-4xl" />
         <p className="lead fade-up mt-6 max-w-2xl" style={{ ["--d" as string]: "320ms" }}>
-          Production-ready code from projects I&apos;ve actually shipped — download it, open it, build on it.
+          Source code and templates from my projects. Preview each one and see what’s included before you download.
         </p>
+          </div>
+          <SectionArt name="shop"/>
+        </div>
 
         {status === "loading" && (
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-label="Loading products">

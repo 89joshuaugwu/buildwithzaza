@@ -5,6 +5,7 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { AlertCircle, ArrowUpRight, Clock, Loader2, Mail, MapPin } from "lucide-react";
 import Link from "next/link";
+import { SectionArt } from "@/components/section-art";
 import { SplitHeading } from "@/components/split-heading";
 import { FormSuccess } from "@/components/form-success";
 
@@ -59,13 +60,14 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="hero-glow">
+    <main className="hero-glow entry-form">
       <div className="container-page grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-0 lg:py-24">
         <div className="lg:col-span-5 lg:row-start-1">
+          <SectionArt name="contact"/>
           <p className="eyebrow fade-up">Contact</p>
-          <SplitHeading text="Let's make something useful." className="display-lg mt-6" />
+          <SplitHeading text="Get in touch." className="display-lg mt-6" />
           <p className="lead fade-up mt-6 max-w-md" style={{ ["--d" as string]: "300ms" }}>
-            Have a project, a question, or an idea in mind? Send a message and I&apos;ll get back to you.
+            Send a question, share feedback on a tool or tell me about a collaboration.
           </p>
         </div>
 
@@ -110,7 +112,7 @@ export default function ContactPage() {
           </ul>
           <div className="fade-up mt-10 rounded-md bg-surface-raised p-6" style={{ ["--d" as string]: "440ms" }}>
             <p className="font-medium">Have a full project in mind?</p>
-            <p className="mt-1 text-sm text-fg-muted">The project form asks the right questions up front, so we can skip a round of back-and-forth.</p>
+            <p className="mt-1 text-sm text-fg-muted">Use the project brief to tell me about the product and how you’d like to work together.</p>
             <Link href="/hire" className="group mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">Start a project <ArrowUpRight size={16} className="arrow" aria-hidden="true" /></Link>
           </div>
         </div>

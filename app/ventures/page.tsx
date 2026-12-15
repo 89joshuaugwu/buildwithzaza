@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProjects } from "@/lib/data/get-projects";
 import { Ventures } from "@/components/ventures";
+import { SectionArt } from "@/components/section-art";
 import { SplitHeading } from "@/components/split-heading";
 import { ContactCta } from "@/components/contact-cta";
 
@@ -15,11 +16,16 @@ export default async function VenturesPage() {
     <main>
       <section className="hero-glow">
         <div className="container-page pb-16 pt-16 sm:pt-20">
-          <p className="eyebrow fade-up">Independent ventures</p>
-          <SplitHeading text="Products I'm building for the long game." className="display-lg mt-6 max-w-4xl" />
+          <div className="page-intro">
+          <div>
+        <p className="eyebrow fade-up">Independent ventures</p>
+          <SplitHeading text="My ventures." className="display-lg mt-6 max-w-4xl" />
           <p className="lead fade-up mt-6 max-w-2xl" style={{ ["--d" as string]: "420ms" }}>
-            Focused on real, everyday friction in Nigeria. I&apos;m open to early users, thoughtful partners, and conversations that move them forward.
+            These are products I run independently. Try one, read how it came together, or get in touch about a partnership.
           </p>
+          </div>
+          <SectionArt name="ventures"/>
+        </div>
         </div>
       </section>
       {ventures.length ? (
@@ -33,7 +39,7 @@ export default async function VenturesPage() {
           </div>
         </section>
       )}
-      <ContactCta title="Want to build or back something with me?" />
+      <ContactCta title="Let’s collaborate." />
     </main>
   );
 }

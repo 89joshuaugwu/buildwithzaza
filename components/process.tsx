@@ -1,27 +1,38 @@
-import { ScrollReveal, RevealItem } from "./scroll-reveal";
+import { ScrollReveal } from "./scroll-reveal";
 
-const STEPS = [
-  { title: "Understand the problem", body: "Build for a specific person with a real problem. I start with who it's for and what it has to change." },
-  { title: "Make the useful path obvious", body: "Design the flow so the main job takes the fewest decisions, then sweat the details that build trust." },
-  { title: "Ship, then learn", body: "Launch the smallest complete version, watch how it's used, and improve it with real feedback." },
+const steps = [
+  [
+    "First conversation",
+    "We walk through the job someone needs to do, what currently slows them down and how we’ll know the product helps.",
+  ],
+  [
+    "Working prototype",
+    "I map the main flow, build a version you can try and use your feedback to settle the details before the full build.",
+  ],
+  [
+    "Launch and handover",
+    "I connect the services, test the critical paths and walk you through the live product. We decide what to improve from real use.",
+  ],
 ];
 
 export function Process() {
   return (
     <section aria-labelledby="process-title" className="container-page section">
-      <ScrollReveal className="max-w-2xl">
-        <p className="eyebrow">How I work</p>
-        <h2 id="process-title" className="display-md mt-4">From messy idea to a product people use.</h2>
+      <ScrollReveal>
+        <p className="eyebrow">Client projects</p>
+        <h2 id="process-title" className="headline">
+          How I work<span>.</span>
+        </h2>
       </ScrollReveal>
-      <ScrollReveal stagger as="ol" className="mt-12 grid gap-6 md:grid-cols-3">
-        {STEPS.map((step, i) => (
-          <RevealItem as="li" key={step.title}>
-            <div className="h-full border-t-2 border-fg pt-6">
-              <span className="font-display text-sm font-medium tabular-nums text-brand">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-4 font-display text-2xl font-semibold tracking-[-0.02em]">{step.title}</h3>
-              <p className="mt-3 text-base leading-relaxed text-fg-muted">{step.body}</p>
+      <ScrollReveal stagger as="ol" className="case-story mt-12 !max-w-none">
+        {steps.map(([label, body], i) => (
+          <li key={label}>
+            <div>
+              <span className="fine text-brand">0{i + 1}</span>
+              <h3 className="text-2xl">{label}</h3>
+              <p className="text-fg-muted">{body}</p>
             </div>
-          </RevealItem>
+          </li>
         ))}
       </ScrollReveal>
     </section>

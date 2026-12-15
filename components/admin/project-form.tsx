@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { FirebaseError } from "firebase/app";
 import { useRouter } from "next/navigation";
 import { ImageUpload } from "./image-upload";
 import type { Project, ProjectCategory } from "@/lib/data/projects";

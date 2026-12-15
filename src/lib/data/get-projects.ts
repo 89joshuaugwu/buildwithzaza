@@ -1,3 +1,4 @@
+import { tools, withTools } from "./tools";
 import { adminDb } from "@/lib/firebase/admin";
 import { PROJECTS as STATIC_PROJECTS, type Project } from "./projects";
 
@@ -11,10 +12,10 @@ import { PROJECTS as STATIC_PROJECTS, type Project } from "./projects";
 export async function getProjects(): Promise<Project[]> {
   try {
     const snap = await adminDb.collection("projects").orderBy("order").get();
-    if (snap.empty) return STATIC_PROJECTS;
-    return snap.docs.map((d) => ({ slug: d.id, ...d.data() }) as Project);
+    if (snap.empty) return withTools(STATIC_PROJECTS);
+    return withTools(snap.docs.map((d) => ({ slug: d.id, ...d.data() }) as Project));
   } catch {
-    return STATIC_PROJECTS;
+    return withTools(STATIC_PROJECTS);
   }
 }
 
@@ -27,5 +28,5 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   } catch {
     // fall through to the static list below
   }
-  return STATIC_PROJECTS.find((p) => p.slug === slug) ?? null;
+  return [...tools, ...STATIC_PROJECTS].find((p) => p.slug === slug) ?? null;
 }

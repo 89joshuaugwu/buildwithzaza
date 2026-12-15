@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Product engineering by Joshua Ugwu, Enugu NG.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f7f2",
-    theme_color: "#4431f0",
+    background_color: "#0b0a10",
+    theme_color: "#0b0a10",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },

@@ -70,7 +70,6 @@ export function AdminNav({ user }: { user: User }) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

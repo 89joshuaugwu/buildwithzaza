@@ -1,9 +1,5 @@
-"use client";
-
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState } from "react";
-import { collection, getDocs, limit, query } from "firebase/firestore";
-import { db } from "@/lib/firebase/client";
+import { adminDb } from "@/lib/firebase/admin";
 import { ScrollReveal, RevealItem } from "./scroll-reveal";
 
 interface Testimonial {
@@ -14,23 +10,12 @@ interface Testimonial {
   avatarUrl?: string;
 }
 
-// Renders nothing until there's real testimonial data in Firestore — no
-// placeholder quotes here on purpose. Add one from /admin/testimonials and
-// this section switches itself on.
-export function Testimonials() {
-  const [items, setItems] = useState<Testimonial[]>([]);
-
-  useEffect(() => {
-    async function load() {
-      try {
-        const snap = await getDocs(query(collection(db, "testimonials"), limit(6)));
-        setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Testimonial));
-      } catch {
-        // Firestore not configured yet, or rules not published — the section stays hidden.
-      }
-    }
-    load();
-  }, []);
+export async function Testimonials(){
+  let items: Testimonial[];
+  try {
+    const snapshot=await adminDb.collection("testimonials").limit(6).get();
+    items=snapshot.docs.map(doc=>({id:doc.id,...doc.data()}) as Testimonial);
+  } catch { return null; }
 
   if (items.length === 0) return null;
 

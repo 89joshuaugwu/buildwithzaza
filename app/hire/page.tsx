@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { AlertCircle, ArrowUpRight, Bot, Check, Globe, Loader2, Smartphone, Sparkles } from "lucide-react";
+import { SectionArt } from "@/components/section-art";
 import { SplitHeading } from "@/components/split-heading";
 import { FormSuccess } from "@/components/form-success";
 
@@ -86,13 +87,14 @@ export default function HirePage() {
   }
 
   return (
-    <main className="hero-glow">
+    <main className="hero-glow entry-form">
       <div className="container-page grid gap-12 py-16 sm:py-20 lg:grid-cols-12 lg:py-24">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
+            <SectionArt name="hire"/>
             <p className="eyebrow fade-up">New project</p>
-            <SplitHeading text="Tell me what needs to work better." className="display-lg mt-6" />
-            <p className="lead fade-up mt-6" style={{ ["--d" as string]: "320ms" }}>A few details now means a sharper first conversation.</p>
+            <SplitHeading text="Start a project." className="display-lg mt-6" />
+            <p className="lead fade-up mt-6" style={{ ["--d" as string]: "320ms" }}>Tell me who it’s for, what they need to do and any deadline you have in mind.</p>
             <ol className="fade-up mt-10 space-y-4 border-t border-border pt-8" style={{ ["--d" as string]: "400ms" }} aria-label="What happens next">
               {STEPS.map((step, i) => (
                 <li key={step} className="flex gap-4 text-base">
@@ -106,7 +108,7 @@ export default function HirePage() {
 
         <div className="fade-up lg:col-span-7 lg:col-start-6" style={{ ["--d" as string]: "240ms" }}>
           {submitted ? (
-            <FormSuccess title="Request sent" body={contactPrefs.includes("whatsapp") ? "I'll reach out on WhatsApp first, usually within a day." : "I'll get back to you soon, usually within a day."} />
+            <FormSuccess title="Request sent" body={contactPrefs.includes("whatsapp") && (whatsapp.trim() || phone.trim()) ? "I'll reach out on WhatsApp first, usually within a day." : "I'll get back to you soon, usually within a day."} />
           ) : (
             <form onSubmit={handleSubmit} noValidate className="card card-shadow space-y-8 p-6 sm:p-8">
               <fieldset aria-describedby={errors.projectType ? "hire-type-error" : undefined}>

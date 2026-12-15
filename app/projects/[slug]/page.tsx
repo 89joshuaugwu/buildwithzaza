@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { coverOrder, previewUrl } from "@/lib/data/covers";
+import { tools } from "@/lib/data/tools";
 import { PROJECTS } from "@/lib/data/projects";
 import { getProjectBySlug, getProjects } from "@/lib/data/get-projects";
 import { ProjectCover } from "@/components/project-cover";
@@ -12,7 +14,7 @@ import { ContactCta } from "@/components/contact-cta";
 import { categoryLabel } from "@/components/project-card";
 
 export const revalidate = 60;
-export function generateStaticParams() { return PROJECTS.map(({ slug }) => ({ slug })); }
+export function generateStaticParams() { return [...tools, ...PROJECTS].map(({ slug }) => ({ slug })); }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -26,7 +28,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const [project, all] = await Promise.all([getProjectBySlug(slug), getProjects()]);
   if (!project) notFound();
   const story = ([["The challenge", project.problem], ["The approach", project.approach], ["Where it stands", project.outcome]] as const).filter(([, copy]) => copy);
-  const gallery = project.images?.slice(1) ?? [];
+  const gallery = coverOrder(project.images??[]).slice(1);
   const ordered = [...all].sort((a, b) => a.order - b.order);
   const position = ordered.findIndex((p) => p.slug === project.slug);
   const next = ordered.length > 1 ? ordered[(position + 1) % ordered.length] : null;
@@ -34,7 +36,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   return (
     <main>
       <article>
-        <header className="hero-glow border-b border-border">
+        <header className="case-intro hero-glow border-b border-border">
           <div className="container-page pb-12 pt-8 sm:pb-16">
             <Link href="/projects" className="group inline-flex min-h-11 items-center gap-2 text-sm font-medium text-fg-muted hover:text-fg">
               <ArrowLeft size={16} className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5" aria-hidden="true" /> All work
@@ -67,7 +69,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
           {story.length > 0 && (
             <section aria-label="Case study" className="section">
-              <ScrollReveal stagger as="ol" className="grid gap-10 md:grid-cols-3 md:gap-8">
+              <ScrollReveal stagger as="ol" className="case-story">
                 {story.map(([title, copy], i) => (
                   <RevealItem as="li" key={title}>
                     <div className="border-t-2 border-fg pt-6">
@@ -85,14 +87,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <section aria-labelledby="gallery-title" className={story.length ? "pb-16" : "section"}>
               <ScrollReveal>
                 <p className="eyebrow">Product gallery</p>
-                <h2 id="gallery-title" className="display-md mt-4">A closer look at the product.</h2>
+                <h2 id="gallery-title" className="display-md mt-4">Screenshots.</h2>
               </ScrollReveal>
               <ScrollReveal stagger as="ul" className="mt-10 grid gap-6 sm:grid-cols-2">
                 {gallery.map((image, index) => (
                   <RevealItem as="li" key={image}>
                     <a href={image} target="_blank" rel="noreferrer" className="group card block overflow-hidden p-2">
                       <span className="block overflow-hidden rounded-sm">
-                        <img src={image} alt={`${project.title} interface screen ${index + 2}`} loading="lazy" decoding="async" className="zoom-media aspect-[4/3] w-full object-cover object-top" />
+                        <img src={previewUrl(image)} alt={`${project.title} interface screen ${index + 2}`} loading="lazy" decoding="async" className="zoom-media aspect-[4/3] w-full object-cover object-top" />
                       </span>
                       <span className="sr-only">(opens full size in a new tab)</span>
                     </a>
@@ -115,7 +117,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           )}
         </div>
       </article>
-      <ContactCta title="Have a product idea worth making real?" />
+      <ContactCta title="Have a project in mind?" />
     </main>
   );
 }

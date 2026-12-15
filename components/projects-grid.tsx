@@ -14,6 +14,10 @@ const FILTERS: { label: string; value: ProjectCategory | "all" }[] = [
   { label: "Collaborations", value: "collaboration" },
 ];
 
+function isVenture(project: Project) {
+  return project.category === "venture" || project.ventureSpotlight;
+}
+
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export function ProjectsGrid({ projects }: { projects: Project[] }) {
@@ -25,13 +29,14 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: projects.length };
     for (const p of projects) c[p.category] = (c[p.category] ?? 0) + 1;
+    c.venture = projects.filter(isVenture).length;
     return c;
   }, [projects]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return projects
-      .filter((p) => (filter === "all" || p.category === filter) && (!q || `${p.title} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(q)))
+      .filter((p) => (filter === "all" || p.category === filter || (filter==="venture" && isVenture(p))) && (!q || `${p.title} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(q)))
       .sort((a, b) => a.order - b.order);
   }, [projects, filter, query]);
 
@@ -39,7 +44,7 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
 
   return (
     <div className="mt-12">
-      <div className="sticky top-16 z-30 -mx-4 flex flex-col gap-4 border-y border-border bg-bg px-4 py-4 sm:mx-0 sm:px-0 md:top-[4.5rem] lg:flex-row lg:items-center lg:justify-between">
+      <div className="project-filters sticky top-16 z-30 -mx-4 flex flex-col gap-4 border-y border-border bg-bg px-4 py-4 sm:mx-0 sm:px-0 md:top-[4.5rem] xl:flex-row xl:items-center xl:justify-between">
         <LayoutGroup id="filters">
           <div role="group" aria-label="Filter by type" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:pb-0">
             {filters.map((item) => {
@@ -60,7 +65,7 @@ export function ProjectsGrid({ projects }: { projects: Project[] }) {
             })}
           </div>
         </LayoutGroup>
-        <div className="relative lg:w-72">
+        <div className="relative xl:w-72">
           <label htmlFor={searchId} className="sr-only">Search projects</label>
           <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-muted" size={16} aria-hidden="true" />
           <input

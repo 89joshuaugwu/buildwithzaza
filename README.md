@@ -2,23 +2,22 @@
 
 Joshua Chimaobi Ugwu's personal site — portfolio, ventures, marketplace, and hire intake. Next.js 16 (App Router) + Tailwind v4 + Firebase + Cloudinary.
 
-## Phase 1–5 — what's here
+## Public portfolio
 
-- Design system in `app/globals.css` — one token set sampled from the logo (indigo `#4431F0`, amber `#FBB91F`, ink `#0C1016`, paper `#F7F7F2`), 3 radii (10/16/24px), 8pt spacing, motion tokens (100–300ms) with `prefers-reduced-motion` fallbacks; light/dark via `next-themes`. See `docs/ui-upgrade.md`.
-- Fonts: Outfit (display) + Inter (body), self-hosted variable woff2 in `app/fonts/` via `next/font/local` (no build-time network fetch)
-- Responsive nav with animated mobile menu, real tech-stack logos via `react-icons`
-- Firebase client + admin, Cloudinary upload helper (direct `fetch()`, no SDK)
-- Full home page, `/projects` (grid + filters + search + case studies), `/ventures`, `/hire`, `/contact`, `/shop` + Paystack
-- **`/admin`** — dual-auth login (Google + email/password, gated to one email), full CRUD for projects/testimonials/products, a real-time messages inbox, and a profile editor that controls the hero deploy log
-- **Firestore-first data**: `/`, `/projects`, and `/projects/[slug]` now read from Firestore first, falling back to the hardcoded `src/lib/data/projects.ts` only if Firestore is empty or unreachable. Nothing goes blank before you seed; nothing needs to change in code after you do.
-- `scripts/` — grouped seed scripts (`seed-profile.mjs`, `seed-projects.mjs`) to move the hardcoded data into Firestore once
-- `firestore.rules` at the project root
+The Next.js App Router uses the root `app/` and `components/` directories. Shared data and Firebase code live in `src/lib/`. The older page trees under `src/` are excluded from the build.
+
+- `app/globals.css` sets theme tokens and form styles. `app/studio.css` controls the public layouts and motion. The initial theme is dark, with a light theme available from the navigation.
+- `components/three/` builds the workstation in Three.js. Drag to rotate, click or press Enter to change expressions, or pause motion. The static render in `public/studio/` covers reduced motion, data saver, and unavailable WebGL. The renderer sleeps outside the viewport.
+- The homepage displays the first four featured projects and links to the full archive. The archive includes ZazaGuard and ZazaLens from `src/lib/data/tools.ts` unless Firestore supplies the same slugs. The ventures filter also recognizes the editor’s spotlight flag.
+- Local cover images match named Cloudinary assets in `src/lib/data/covers.ts`. New uploads use optimized Cloudinary previews. Case studies keep the full-size originals linked.
+- The editor’s bio and build log appear on About. The old August 2026 ESUT announcements are suppressed. The résumé is available on Home and About.
+- `/admin` manages projects, products, testimonials, profile settings, messages and orders. Checkout still uses server-side Paystack verification.
 
 ## Setup
 
 1. `npm install` (`.npmrc` handles the peer-deps issue)
 2. Copy `.env.example` to `.env.local`, fill in Firebase + Cloudinary + Paystack values
-3. Drop your resume PDF into `public/resume.pdf`, or upload it from `/admin/profile` instead (that one wins if both exist, since it sets `resumeUrl` for the profile doc — up to you which you use)
+3. Upload a résumé from `/admin/profile` to show the résumé links
 4. `npm run dev` → http://localhost:3000
 
 ## Setting up admin access (do this before you can log in)
@@ -51,8 +50,6 @@ See `scripts/README.md` for details. After running these, everything is editable
 - **Orders have no de-duplication on `paystackRef` yet.**
 - **Admin route protection is client-side** (an auth check in `admin/layout.tsx`), not middleware. The actual security boundary is `firestore.rules` — `isAdmin()` gates every write regardless of what the UI does, so this is fine for a single-admin dashboard, but it's worth knowing the layout check alone isn't what's protecting the data.
 
-## What's next
+## Release checks
 
-Everything from the original plan is built. From here it's mostly content: seed your data, add real testimonials and products as you get them, drop in a Paystack icon if you want one, and decide if `/about` needs to be more than the homepage preview.
-
-Data model: see `docs/firestore-schema.md`.
+Use Node 22.18+ or Node 24. Run `npm ci`, `npm run lint`, `node --test tests/*.test.mjs` and `npm run build` with the environment configured. Check the scene, keyboard navigation, both color themes, gallery, filters and responsive layout before deploying.
