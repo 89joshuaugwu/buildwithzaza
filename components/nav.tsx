@@ -26,7 +26,15 @@ export function Nav(brand: Parameters<typeof BrandLogo>[0]) {
 
   useEffect(() => {
     const mq = matchMedia("(min-width: 940px)");
-    const scroll = () => header.current?.classList.toggle("is-scrolled", scrollY > 12);
+    let previous = scrollY;
+    const scroll = () => {
+      const y = Math.max(0, scrollY);
+      header.current?.classList.toggle("is-scrolled", y > 24);
+      if (Math.abs(y - previous) > 5 || y < 90) {
+        header.current?.classList.toggle("away", y > previous && y > 90 && !dialog.current?.open);
+        previous = y;
+      }
+    };
     scroll();
     window.addEventListener("scroll", scroll, { passive: true });
     mq.addEventListener("change", close);
@@ -35,7 +43,10 @@ export function Nav(brand: Parameters<typeof BrandLogo>[0]) {
       mq.removeEventListener("change", close);
     };
   }, []);
-  useEffect(close, [pathname]);
+  useEffect(() => {
+    close();
+    header.current?.classList.remove("away");
+  }, [pathname]);
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -73,7 +84,7 @@ export function Nav(brand: Parameters<typeof BrandLogo>[0]) {
     </Link>
   );
   return (
-    <header className="mast" ref={header}>
+    <header className={pathname === "/" ? "mast overlay" : "mast"} ref={header}>
       <div className="container-page mast-row">
         {logo}
         <nav aria-label="Main" className="desktop-links">

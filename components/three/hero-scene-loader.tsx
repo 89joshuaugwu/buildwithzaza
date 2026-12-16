@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MoveHorizontal, Pause, Play } from "lucide-react";
 
 // A render of the same geometry stays visible during download and on
 // devices with WebGL disabled. No 3D code is needed for the static path.
 export function HeroSceneLoader() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const pausedRef = useRef(false);
   useEffect(() => {
     const el = canvas.current!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,15 +30,26 @@ export function HeroSceneLoader() {
           toPitch = 0,
           toYaw = 0,
           turn = 0,
-          mood = 0;
+          progress = 0,
+          frames = 0,
+          slow = 0;
         let drag: { x: number; y: number; start: number } | null = null;
-        const draw = () =>
-          scene.render(time, pitch, yaw, Math.min(1, Math.max(0, window.scrollY / innerHeight)), mood);
+        const draw = () => scene.render(time, pitch, yaw, progress);
+        const scrub = (e: Event) => {
+          progress = (e as CustomEvent<number>).detail;
+        };
+        const stage = el.closest<HTMLElement>(".opening");
+        progress = Number(stage?.dataset.position || 0);
+
         const tick = (now: number) => {
           frame = 0;
-          if (!visible || document.hidden || pausedRef.current) return;
+          if (!visible || document.hidden) return;
           const dt = Math.min((now - last) / 1000, 0.06);
-          if (dt > 1 / 55) {
+          if (dt >= 1 / 75) {
+            if (frames < 55) {
+              if (dt > 0.035) slow++;
+              if (++frames === 55 && slow > 24) scene.resize(720);
+            }
             time += dt;
             last = now;
             const k = 1 - Math.exp(-dt * (drag ? 18 : 6));
@@ -52,10 +60,10 @@ export function HeroSceneLoader() {
           frame = requestAnimationFrame(tick);
         };
         const wake = () => {
-          if (!frame && visible && !document.hidden && !pausedRef.current) frame = requestAnimationFrame(tick);
+          if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
         };
         const resize = new ResizeObserver(() => {
-          scene.resize();
+          scene.resize(slow > 24 ? 720 : 1280);
           draw();
         });
         const view = new IntersectionObserver(([entry]) => {
@@ -63,12 +71,12 @@ export function HeroSceneLoader() {
           wake();
         });
         const down = (e: PointerEvent) => {
-          if (!e.isPrimary || e.button !== 0 || pausedRef.current) return;
+          if (!e.isPrimary || e.button !== 0) return;
           drag = { x: e.clientX, y: e.clientY, start: turn };
           el.setPointerCapture(e.pointerId);
         };
         const move = (e: PointerEvent) => {
-          if (!e.isPrimary || pausedRef.current) return;
+          if (!e.isPrimary) return;
           if (drag) {
             turn = drag.start + ((e.clientX - drag.x) * 7) / el.clientWidth;
             toPitch = Math.max(-0.5, Math.min(0.5, (e.clientY - drag.y) * 0.004));
@@ -79,7 +87,7 @@ export function HeroSceneLoader() {
         };
         const spin = () => {
           turn += 2 * Math.PI;
-          mood = (mood + 1) % 3;
+
           wake();
         };
         const up = (e: PointerEvent) => {
@@ -104,7 +112,7 @@ export function HeroSceneLoader() {
         el.addEventListener("keydown", key, opts);
         window.addEventListener("pointermove", move, opts);
         document.addEventListener("visibilitychange", wake, opts);
-        el.addEventListener("resume", wake, opts);
+        stage?.addEventListener("scrub", scrub, opts);
         el.addEventListener(
           "webglcontextlost",
           () => {
@@ -146,41 +154,22 @@ export function HeroSceneLoader() {
     };
   }, []);
   return (
-    <div className="machine" data-ready={ready} data-paused={paused}>
+    <div className="machine" data-ready={ready}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/studio/workstation.webp"
-        width="890"
-        height="775"
+        src="/film/monogram.webp"
+        width="1450"
+        height="1450"
         fetchPriority="high"
-        alt={ready ? "" : "A floating lavender computer with a smiling pixel display and mechanical keyboard"}
+        alt={ready ? "" : "Joshua’s layered metal Z suspended above volcanic rock"}
       />
       <canvas
         ref={canvas}
-        role={ready && !paused ? "button" : undefined}
-        aria-label={ready && !paused ? "Spin the computer and change its expression" : undefined}
-        aria-hidden={!ready || paused}
-        tabIndex={ready && !paused ? 0 : -1}
+        role={ready ? "button" : undefined}
+        aria-label={ready ? "Rotate the 3D monogram" : undefined}
+        aria-hidden={!ready}
+        tabIndex={ready ? 0 : -1}
       />
-      {ready && (
-        <div className="machine-tools">
-          <span>
-            <MoveHorizontal size={16} />
-            {paused ? "Motion paused" : "Drag to rotate"}
-          </span>
-          <button
-            type="button"
-            aria-label={paused ? "Play animation" : "Pause animation"}
-            onClick={() => {
-              pausedRef.current = !paused;
-              setPaused(!paused);
-              if (paused) canvas.current?.dispatchEvent(new Event("resume"));
-            }}
-          >
-            {paused ? <Play size={13} /> : <Pause size={13} />}
-          </button>
-        </div>
-      )}
     </div>
   );
 }

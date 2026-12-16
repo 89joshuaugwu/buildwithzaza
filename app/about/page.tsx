@@ -6,7 +6,7 @@ import { SplitHeading } from "@/components/split-heading";
 import { Process } from "@/components/process";
 import { ContactCta } from "@/components/contact-cta";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { Orbit } from "@/components/orbit";
+
 import { HeroSceneLoader } from "@/components/three/hero-scene-loader";
 
 export const revalidate = 60;
@@ -53,7 +53,7 @@ export default async function AboutPage() {
             </div>
           </div>
           <div className="about-art mx-auto w-full max-w-xl">
-            <Orbit />
+
             <HeroSceneLoader />
           </div>
         </div>

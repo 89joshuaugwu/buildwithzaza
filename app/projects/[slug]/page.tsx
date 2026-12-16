@@ -52,9 +52,12 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <div><dt className="text-fg-muted">Status</dt><dd className="mt-1 inline-flex items-center gap-2 font-medium">{project.liveUrl ? <><span className="status-dot" aria-hidden="true" /> Live</> : "Case study"}</dd></div>
                 <div className="col-span-2"><dt className="text-fg-muted">Built with</dt><dd className="mt-1 font-medium">{project.stack.join(", ")}</dd></div>
                 {(project.liveUrl || project.repoUrl) && (
-                  <div className="col-span-2 flex flex-wrap gap-3 pt-2">
-                    {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary group">Visit product <ArrowUpRight size={16} className="arrow" aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a>}
-                    {project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-secondary"><Github size={16} aria-hidden="true" /> Source code<span className="sr-only">(opens in a new tab)</span></a>}
+                  <div className="col-span-2">
+                    <dt className="sr-only">Project links</dt>
+                    <dd className="flex flex-wrap gap-3 pt-2">
+                      {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer" className="btn btn-primary group">Visit product <ArrowUpRight size={16} className="arrow" aria-hidden="true" /><span className="sr-only">(opens in a new tab)</span></a>}
+                      {project.repoUrl && <a href={project.repoUrl} target="_blank" rel="noreferrer" className="btn btn-secondary"><Github size={16} aria-hidden="true" /> Source code<span className="sr-only">(opens in a new tab)</span></a>}
+                    </dd>
                   </div>
                 )}
               </dl>

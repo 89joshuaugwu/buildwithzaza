@@ -3,16 +3,10 @@ interface BrandLogoProps {
   logoUrl?: string;
   logoScale?: number;
   logoRadius?: number;
-  /** Hide the wordmark (icon only). */
   compact?: boolean;
   className?: string;
 }
 
-/**
- * The buildwithzaza lockup: brand mark + "buildwith" / "zaza" wordmark.
- * The original social avatar has a white matte. Use its transparent
- * theme variants until a different image is uploaded in Site settings.
- */
 export function BrandLogo({
   logoUrl,
   logoScale = 100,
@@ -32,22 +26,13 @@ export function BrandLogo({
           />
         </span>
       ) : (
-        <span
-          className="relative h-8 w-[30px] shrink-0 overflow-hidden"
-          style={logoUrl ? { borderRadius: logoRadius, transform: `scale(${logoScale / 100})` } : undefined}
-        >
-          <img src="/brand/mark.png" alt="" width={30} height={32} className="h-8 w-auto dark:hidden" />
-          <img
-            src="/brand/mark-dark-mode.png"
-            alt=""
-            width={30}
-            height={32}
-            className="hidden h-8 w-auto dark:block"
-          />
-        </span>
+        <svg viewBox="0 0 40 34" width="36" height="31" fill="currentColor" aria-hidden>
+          <path d="M2 6 6 0h31l2 2-1 5-22 18h19l-4 7H2l-2-2 2-5L24 7H3Z" />
+          <path fill="#ff5820" d="M24 10h13L22 22H9Z" />
+        </svg>
       )}
       {!compact && (
-        <span className="font-display text-[1.1875rem] font-semibold leading-none tracking-[-0.03em] text-fg">
+        <span className="font-display text-[1.1875rem] font-semibold leading-none tracking-[-0.03em]">
           BuildWith<span className="text-brand">Zaza</span>
         </span>
       )}

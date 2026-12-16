@@ -6,8 +6,9 @@ Joshua Chimaobi Ugwu's personal site — portfolio, ventures, marketplace, and h
 
 The Next.js App Router uses the root `app/` and `components/` directories. Shared data and Firebase code live in `src/lib/`. The older page trees under `src/` are excluded from the build.
 
-- `app/globals.css` sets theme tokens and form styles. `app/studio.css` controls the public layouts and motion. The initial theme is dark, with a light theme available from the navigation.
-- `components/three/` builds the workstation in Three.js. Drag to rotate, click or press Enter to change expressions, or pause motion. The static render in `public/studio/` covers reduced motion, data saver, and unavailable WebGL. The renderer sleeps outside the viewport.
+- `app/globals.css` sets theme tokens and form styles. `app/studio.css` provides public layouts. `app/cinema.css` styles the opening, project chapters, and interior pages. The initial theme is dark.
+- `components/three/` builds the layered Z in Three.js. Drag to rotate, click or press Enter to spin. The matching poster in `public/film/` covers reduced motion, data saver, and unavailable WebGL. Rendering stops outside the viewport.
+- `components/film.tsx` syncs the opening, chapter transitions, and closing landscape with native scrolling via GSAP ScrollTrigger. Each sticky chapter has a separate in-flow marker for resizing and keyboard navigation. The reduced motion layout presents each project without pinning.
 - The homepage displays the first four featured projects and links to the full archive. The archive includes ZazaGuard and ZazaLens from `src/lib/data/tools.ts` unless Firestore supplies the same slugs. The ventures filter also recognizes the editor’s spotlight flag.
 - Local cover images match named Cloudinary assets in `src/lib/data/covers.ts`. New uploads use optimized Cloudinary previews. Case studies keep the full-size originals linked.
 - The editor’s bio and build log appear on About. The old August 2026 ESUT announcements are suppressed. The résumé is available on Home and About.

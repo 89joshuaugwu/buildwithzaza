@@ -1,8 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Nav } from "./nav";
+import { RouteWipe } from "./route-wipe";
 import { Footer } from "./footer";
 
 interface Brand { logoUrl?: string; logoScale?: number; logoRadius?: number }
@@ -17,10 +19,11 @@ export function SiteChrome({ brand, children }: { brand: Brand; children: ReactN
   if (isAdmin) return <div id="content" tabIndex={-1} className="outline-none">{children}</div>;
   return (
     <>
-      <a href="#content" className="skip-link">Skip to content</a>
+      <Link href="#content" className="skip-link">Skip to content</Link>
       <Nav {...brand} />
       <div id="content" tabIndex={-1} className="outline-none">{children}</div>
       <Footer {...brand} />
+      <RouteWipe/>
     </>
   );
 }

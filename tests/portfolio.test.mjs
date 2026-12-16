@@ -30,7 +30,7 @@ test("new uploads remain dynamic and local assets resolve", () => {
     previewUrl("https://res.cloudinary.com/test/image/upload/v123/shot.png"),
     "https://res.cloudinary.com/test/image/upload/f_auto,q_auto,w_1280,c_limit/v123/shot.png",
   );
-  for (const input of ["/studio/workstation.webp", "/01-landing-desktop-1795691675181.png.png"]) {
+  for (const input of ["/film/monogram.webp", "/01-landing-desktop-1795691675181.png.png"]) {
     assert.ok(existsSync(new URL("../public" + previewUrl(input), import.meta.url)));
   }
 });

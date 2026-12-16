@@ -1,6 +1,9 @@
 // Optimized local versions of current Cloudinary covers. Use a new upload
 // immediately when the editor changes it. Keep the original gallery URLs.
 const covers: Record<string, string> = {
+  "02-landing-mobile-1795691669727.png.png": "/film/acadegrade-v2-phone.webp",
+  "06-landing-phone-1795750023691.png.png": "/film/accompadi-phone.webp",
+  "08-hero-phone-1795749781517.png.png": "/film/reelnix-player-phone.webp",
   "01-landing-desktop-1795691675181.png.png": "/studio/acadegrade-v2.webp",
   "13-telegram-and-dev-mode-1795690045707.png.png": "/studio/josh-assistant.webp",
   "01-landing-desktop-1-1795750024325.png.png": "/studio/accompadi.webp",

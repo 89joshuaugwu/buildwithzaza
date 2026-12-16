@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, FileText, Github, Linkedin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Github, Linkedin } from "lucide-react";
 import { SelectedWork } from "@/components/selected-work";
-import { Ventures } from "@/components/ventures";
 import { Testimonials } from "@/components/testimonials";
 import { ContactCta } from "@/components/contact-cta";
-import { TechMarquee } from "@/components/tech-marquee";
 import { HeroSceneLoader } from "@/components/three/hero-scene-loader";
 import { LocalTime } from "@/components/local-time";
-import { Orbit } from "@/components/orbit";
-import { ToolShelf } from "@/components/tool-shelf";
+import { WorkIndex } from "@/components/work-index";
+import { Film } from "@/components/film";
 import { getProjects } from "@/lib/data/get-projects";
 import { getBrandAssets } from "@/lib/data/get-brand";
 
@@ -17,74 +15,99 @@ export const revalidate = 60;
 export default async function Home() {
   const [projects, brand] = await Promise.all([getProjects(), getBrandAssets()]);
   const featured = projects.filter((p) => p.featured);
-  const ventures = projects.filter((p) => p.ventureSpotlight);
+  const selected = (featured.length ? featured : projects).slice(0, 4);
   return (
-    <main>
-      <section className="stage" aria-labelledby="hero-name">
-        <div className="container-page hero">
-          <div className="hero-center">
-            <div className="hero-copy">
-              <p className="availability fine fade-up">
-                <span className="status-dot" />
+    <Film>
+      <section className="opening" aria-labelledby="hero-name">
+        <div className="landscape">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="valley"
+            src="/film/caldera.webp"
+            width={1923}
+            height={818}
+            alt=""
+            fetchPriority="high"
+          />
+          <div className="atmosphere" aria-hidden>
+            {Array.from({ length: 36 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: ((i * 43) % 99) + "%",
+                  top: 40 + ((i * 37) % 54) + "%",
+                  animationDelay: -i * 0.68 + "s",
+                  animationDuration: 6 + (i % 8) + "s",
+                }}
+              />
+            ))}
+          </div>
+          <div className="signature">
+            <div className="identity">
+              <p className="ready fine">
+                <span />
                 Available for work
               </p>
-              <h1 id="hero-name" aria-label="Joshua Ugwu">
+              <h1 aria-label="Joshua Ugwu" id="hero-name" className="poster-type">
                 <span aria-hidden>
-                  <span>Joshua</span>
+                  <b>Joshua</b>
                 </span>
                 <span aria-hidden>
-                  <span>
-                    Ugwu<span className="period">.</span>
-                  </span>
+                  <b>
+                    Ugwu<i>.</i>
+                  </b>
                 </span>
               </h1>
-              <p className="intro fade-up">
-                <strong>Product engineer</strong> based in Nigeria. I build web apps, AI tools and platforms for
-                students and businesses.
+              <p className="byline">
+                A product engineer in Nigeria building web apps, AI assistants and tools for developers.
               </p>
-              <div className="hero-links fade-up">
-                <a className="btn btn-brand" href="#work">
-                  View my work <ArrowDown size={18} />
-                </a>
+              <div className="choices">
+                <Link className="action" href="#work">
+                  Explore work <ArrowDown size={18} />
+                </Link>
                 {brand.resumeUrl ? (
-                  <a className="resume" href={brand.resumeUrl} target="_blank" rel="noreferrer">
-                    <FileText size={17} /> Résumé <ArrowUpRight size={16} className="arrow" />
+                  <a className="text-link" href={brand.resumeUrl} target="_blank" rel="noreferrer">
+                    Résumé <ArrowUpRight size={16} />
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 ) : (
-                  <Link href="/about" className="resume">
-                    About me <ArrowUpRight size={16} className="arrow" />
+                  <Link className="text-link" href="/about">
+                    About me <ArrowUpRight size={16} />
                   </Link>
                 )}
               </div>
             </div>
-            <div className="hero-art">
-              <Orbit />
+            <div className="sculpture">
               <HeroSceneLoader />
             </div>
           </div>
-          <div className="stage-edge fade-up">
-            <div className="social">
+          <div className="lower">
+            <div>
               <a href="https://github.com/89joshuaugwu" rel="noreferrer" target="_blank">
-                <Github size={17} /> GitHub <ArrowUpRight size={13} className="arrow" />
+                <Github size={16} /> GitHub <ArrowUpRight size={13} />
               </a>
               <a href="https://linkedin.com/in/joshua-ugwu-63b2b0283" rel="noreferrer" target="_blank">
-                <Linkedin size={17} /> LinkedIn <ArrowUpRight size={13} className="arrow" />
+                <Linkedin size={16} /> LinkedIn <ArrowUpRight size={13} />
               </a>
             </div>
-            <a href="#work" className="scroll-note fine">
+            <Link className="descend fine" href="#work">
               <span /> Scroll to explore
-            </a>
+            </Link>
             <LocalTime />
+          </div>
+          <div className="eclipse" aria-hidden />
+          <div className="intertitle poster-type" aria-hidden>
+            <div>Selected</div>
+            <div>
+              work<i>.</i>
+            </div>
           </div>
         </div>
       </section>
-      <SelectedWork projects={(featured.length ? featured : projects).slice(0, 4)} />
-      <ToolShelf projects={projects} />
-      <Ventures projects={ventures} />
-      <TechMarquee />
+      <SelectedWork projects={selected} />
+      <WorkIndex projects={projects} selected={selected} />
       <Testimonials />
       <ContactCta />
-    </main>
+    </Film>
   );
 }

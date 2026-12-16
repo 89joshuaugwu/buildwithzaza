@@ -1,38 +1,62 @@
 import * as T from "three";
-import { workstation } from "./workstation";
+import { monogram } from "./monogram";
 
 export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(30, 1, 0.1, 35);
-  camera.position.set(0, 0, 13.4);
-  const { rig, caps, display } = workstation();
-  scene.add(rig, ...caps);
-  const origins = caps.map((c) => ({ y: c.position.y, z: c.rotation.z }));
-  function resize() {
+  const camera = new T.PerspectiveCamera(33, 1, 0.1, 35);
+  camera.position.z = 10.7;
+  const { rig, pose } = monogram();
+  scene.add(rig);
+
+  // A single instanced draw for the floating pieces of basalt.
+  const rock = new T.IcosahedronGeometry(1, 1);
+  const coords = rock.attributes.position;
+  for (let i = 0; i < coords.count; i++) {
+    const x = coords.getX(i),
+      y = coords.getY(i),
+      z = coords.getZ(i);
+    const s = 0.87 + 0.21 * Math.sin(x * 21 + y * 87 + z * 23);
+    coords.setXYZ(i, x * s * 0.72, y * s, z * s * 0.84);
+  }
+  rock.computeVertexNormals();
+  const rubble = new T.InstancedMesh(
+    rock,
+    new T.MeshStandardMaterial({ color: 0x52463f, flatShading: true }),
+    28,
+  );
+  rubble.frustumCulled = false;
+  const piece = new T.Object3D();
+  const light = new T.DirectionalLight(0xff692b, 7);
+  light.position.set(2, -1, -1.3);
+  const fill = new T.DirectionalLight(0xffe6d9, 1.15);
+  fill.position.set(-1, 2, 0.6);
+  scene.add(rubble, light, fill);
+  function resize(limit = 1280) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65, 1440 / Math.max(w, h)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7, limit / Math.max(w, h)));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
-  function render(time: number, rotX: number, rotY: number, scroll: number, mood: number) {
-    display.time.value = time;
-    display.mood.value = mood;
-    rig.rotation.set(
-      0.28 + rotX + 0.017 * Math.sin(time * 0.84),
-      -0.5 + rotY + 0.046 * Math.sin(time * 0.62) + scroll * 0.86,
-      0.165 + 0.025 * Math.sin(time * 0.91) - scroll * 0.24,
-      "ZXY",
-    );
-    rig.position.set(-0.05, 0.095 * Math.sin(time * 1.22) + scroll * 0.48, scroll * 1.15);
-    caps.forEach((c, i) => {
-      c.position.y = origins[i].y + 0.153 * Math.sin(time * 1.22 + i * 2) + scroll * (i + 1) * 0.43;
-      c.rotation.z = origins[i].z + 0.12 * Math.sin(time * 0.95 + i * 2) + scroll * (i + 1) * 0.81;
-      c.rotation.y = [0.51, -0.41, -0.61][i] + 0.15 * Math.sin(time * 0.9 + i) + rotX;
-    });
+  function render(time: number, x: number, y: number, progress: number) {
+    pose(time, x, y, progress);
+    for (let i = 0; i < rubble.count; i++) {
+      const a = i * 2.4 + time * (0.019 + (i % 4) * 0.005) + progress * 0.8;
+      const radius = 2.2 + 0.34 * Math.sin(i * 68.1) + progress * 2;
+      piece.position.set(
+        Math.cos(a) * radius * 1.15,
+        Math.sin(a) * radius + 0.07 * Math.sin(i + time),
+        Math.cos(i * 4) * 0.81 - 0.3 + progress * 3,
+      );
+      piece.scale.setScalar((i % 7 === 1 ? 0.115 : 0.018 + 0.026 * (i % 3)) * (1 + 0.45 * Math.sin(i * 4)));
+      piece.rotation.set(i + time * 0.14, i * 4 + time * 0.27 + progress, i + time * 0.12);
+      piece.updateMatrix();
+      rubble.setMatrixAt(i, piece.matrix);
+    }
+    rubble.instanceMatrix.needsUpdate = true;
     renderer.render(scene, camera);
   }
   function dispose() {
@@ -40,13 +64,11 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     scene.traverse((o) => {
       if (o instanceof T.Mesh) {
         o.geometry.dispose();
-        materials.add(o.material);
+        for (const mat of [o.material].flat()) materials.add(mat);
       }
     });
-    materials.forEach((m) => {
-      if (m instanceof T.MeshBasicMaterial) m.map?.dispose();
-      m.dispose();
-    });
+    rubble.dispose();
+    materials.forEach((m) => m.dispose());
     renderer.dispose();
   }
   return { render, resize, dispose };
