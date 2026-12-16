@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
+import { publishedResume } from "@/lib/resume";
 import { getBrandAssets } from "@/lib/data/get-brand";
 import { SplitHeading } from "@/components/split-heading";
 import { Process } from "@/components/process";
@@ -40,11 +41,11 @@ export default async function AboutPage() {
               <Link href="/hire" className="btn btn-brand">
                 Work with me <ArrowUpRight size={17} className="arrow" />
               </Link>
-              {profile.resumeUrl ? (
-                <a href={profile.resumeUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
-                  <Download size={16} />
+              {publishedResume(profile.resumeUrl) ? (
+                <Link href="/resume?from=about" prefetch={false} className="btn btn-secondary">
+                  <FileText size={16} aria-hidden />
                   Résumé
-                </a>
+                </Link>
               ) : (
                 <Link href="/projects" className="btn btn-secondary">
                   See my work

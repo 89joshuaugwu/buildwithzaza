@@ -1,0 +1,402 @@
+/* A dedicated reading surface, with native scrolling and text selection. */
+.reader {
+  --reader-top: 80px;
+  --reader-line: color-mix(in srgb, var(--color-fg) 13%, transparent);
+  --reader-muted: var(--color-fg-muted);
+  --reader-sheet: #e5e1db;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  background: var(--reader-sheet);
+  overflow: hidden;
+  text-transform: none;
+}
+.dark .reader {
+  --reader-sheet: #1c1a19;
+}
+.reader-header,
+.reader-id,
+.reader-tools,
+.reader-download,
+.reader-icon,
+.reader-zoom,
+.reader-message button {
+  display: flex;
+  align-items: center;
+}
+.reader-header {
+  height: var(--reader-top);
+  flex: none;
+  justify-content: space-between;
+  padding-inline: clamp(14px, 2.4vw, 52px);
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--reader-line);
+}
+.reader-id {
+  gap: 17px;
+}
+.reader-id h1 {
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.043em;
+  line-height: 1.25;
+}
+.reader-id h1 span {
+  display: block;
+  margin-top: 3px;
+  font: 500 0.72rem/1.2 var(--font-mono);
+  color: var(--reader-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+}
+.reader-brand {
+  border-left: 1px solid var(--reader-line);
+  padding-left: 22px;
+  margin-right: -4px;
+}
+.reader-brand .brand-symbol {
+  width: 38px;
+}
+.reader-download {
+  gap: 12px;
+  justify-content: center;
+  background: #ff632e;
+  color: #150d09;
+  min-height: 45px;
+  padding: 0 22px;
+  font-size: 0.91rem;
+  font-weight: 620;
+  letter-spacing: -0.025em;
+  border-radius: 99px;
+  transition:
+    background 0.2s,
+    transform 0.3s var(--ease-out);
+}
+.reader-download:hover {
+  background: #ff8558;
+  transform: translateY(-2px);
+}
+.reader-icon,
+.reader-zoom {
+  justify-content: center;
+  color: inherit;
+  width: 41px;
+  height: 41px;
+  background: transparent;
+  border-radius: 50%;
+  transition: background 0.17s;
+}
+.reader-tools {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: calc(var(--reader-top) * 0.5);
+  transform: translate(-50%, -50%);
+  font: 500 0.84rem/1 var(--font-mono);
+  letter-spacing: -0.04em;
+  gap: 2px;
+}
+.reader-tools svg {
+  width: 18px;
+  height: 18px;
+}
+.reader-tools i {
+  height: 18px;
+  width: 1px;
+  background: var(--reader-line);
+  margin-inline: 10px;
+}
+.reader-zoom {
+  width: 54px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.reader-zoom:hover,
+.reader-icon:not(:disabled):hover {
+  background: var(--reader-line);
+}
+.reader button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.reader button:not(:disabled) {
+  cursor: pointer;
+}
+.page-count {
+  min-width: 53px;
+  text-align: center;
+}
+.page-count span {
+  color: var(--reader-muted);
+}
+.reader-pdf,
+.reader-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.reader-pdf {
+  display: flex;
+}
+.reader-thumbs {
+  flex: none;
+  width: 186px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 27px 16px;
+  text-align: center;
+  background: var(--color-bg);
+  border-right: 1px solid var(--reader-line);
+}
+.reader-thumbs p {
+  font: 500 0.72rem var(--font-mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--reader-muted);
+  margin: 0 0 24px;
+}
+.reader-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--reader-muted);
+  margin: 0 auto 24px;
+  font: 500 0.75rem var(--font-mono);
+}
+.reader-thumb .react-pdf__Page {
+  min-height: 136px;
+  width: 106px;
+  border-radius: 2px;
+  overflow: hidden;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition:
+    opacity 0.2s,
+    outline-color 0.2s;
+}
+.reader-thumb:not(:hover, :focus-visible, [aria-current]) .react-pdf__Page {
+  opacity: 0.64;
+}
+.reader-thumb[aria-current] {
+  color: var(--color-brand);
+}
+.reader-thumb[aria-current] .react-pdf__Page {
+  outline-color: var(--color-brand);
+}
+.reader-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--reader-muted) transparent;
+  outline-offset: -3px;
+  padding: 26px;
+  overflow-anchor: none;
+  scroll-padding-top: 0;
+}
+.reader-pages {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  gap: 25px;
+}
+.reader-paper,
+.reader-copy,
+.reader-word {
+  background: white;
+  color: #201c19;
+  box-shadow:
+    0 8px 32px rgb(0 0 0 / 0.15),
+    0 1px 3px rgb(0 0 0 / 0.09);
+}
+.reader-paper {
+  flex: none;
+  isolation: isolate;
+  overflow: hidden;
+  animation: paper-enter 0.46s var(--ease-out) backwards;
+}
+.reader-paper .react-pdf__message {
+  aspect-ratio: 612/792;
+  display: grid;
+  place-items: center;
+}
+.reader-paper .react-pdf__message .reader-pending {
+  color: #483d37;
+}
+.reader-paper .textLayer ::selection {
+  background: rgb(255 116 63 / 0.4);
+}
+.reader-paper .annotationLayer a:focus-visible {
+  outline: 2px solid #ae3707;
+}
+@keyframes paper-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.reader .react-pdf__Document > .react-pdf__message,
+.reader-message {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+.reader-message {
+  text-align: center;
+  align-content: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 1.5rem;
+}
+.reader-message p {
+  max-width: 34ch;
+}
+.reader-message button {
+  gap: 8px;
+}
+.reader-message a,
+.reader-message button {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.reader-pending {
+  display: flex;
+  font-size: 0.94rem;
+  color: var(--reader-muted);
+}
+.reader-pending svg {
+  color: var(--color-brand);
+}
+.reader-word {
+  flex: 1;
+  width: min(100%, 850px);
+  border: 0;
+  margin: 22px auto 0;
+}
+.reader-copy {
+  width: min(100%, 816px);
+  min-height: 100%;
+  margin: auto;
+  padding: clamp(22px, 6vw, 76px);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reader-copy p + p {
+  margin-top: 0.75em;
+}
+.reader-copy p:first-child {
+  font-size: 0.8rem;
+  color: #71594d;
+  border-bottom: 1px solid #eed8cc;
+  padding-bottom: 1rem;
+}
+.reader-copy p:nth-child(2) {
+  font-size: 1.7rem;
+  letter-spacing: -0.04em;
+  font-weight: 650;
+}
+@media (max-width: 1039px) {
+  .reader-thumbs {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .reader {
+    --reader-top: 68px;
+  }
+  .reader-tools {
+    position: static;
+    transform: none;
+    height: 50px;
+    flex: none;
+    justify-content: center;
+    border-bottom: 1px solid var(--reader-line);
+    background: var(--color-bg);
+  }
+  .reader-id {
+    gap: 10px;
+  }
+  .reader-brand {
+    padding-left: 12px;
+    margin-right: 0;
+  }
+  .reader-brand .brand-symbol {
+    width: 30px;
+  }
+  .reader-id h1 {
+    font-size: 0.93rem;
+  }
+  .reader-id h1 span {
+    font-size: 0.65rem;
+  }
+  .reader-download {
+    font-size: 0.86rem;
+    gap: 8px;
+    padding-inline: 16px;
+    min-height: 43px;
+  }
+}
+@media (max-width: 639px) {
+  .reader-header {
+    padding: 0 14px 0 5px;
+  }
+  .reader-brand {
+    border: 0;
+    padding-left: 1px;
+    margin-right: 4px;
+  }
+  .reader-brand .brand-symbol {
+    width: 26px;
+  }
+  .reader-id {
+    gap: 4px;
+  }
+  .reader-scroll {
+    padding: 14px 12px;
+  }
+  .reader-pages {
+    gap: 14px;
+  }
+  .reader-word {
+    margin-top: 12px;
+  }
+  .reader-download {
+    font-size: 0.813rem;
+    padding-inline: 13px;
+  }
+  .reader-tools {
+    gap: 0;
+  }
+  .reader-tools i {
+    margin-inline: 5px;
+  }
+  .reader-tools .reader-icon {
+    width: clamp(37px, 11vw, 44px);
+  }
+}
+@media (max-width: 359px) {
+  .reader-brand {
+    display: none;
+  }
+  .reader-id h1 {
+    font-size: 0.85rem;
+  }
+  .reader-download {
+    padding-inline: 10px;
+    gap: 5px;
+    font-size: 0.76rem;
+  }
+  .reader-tools .reader-icon {
+    width: 34px;
+  }
+}
+
+@media (scripting: none) {
+  .reader-pending {
+    display: none;
+  }
+}

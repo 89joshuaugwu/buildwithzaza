@@ -11,7 +11,8 @@ The Next.js App Router uses the root `app/` and `components/` directories. Share
 - `components/film.tsx` syncs the opening, chapter transitions, and closing landscape with native scrolling via GSAP ScrollTrigger. Each sticky chapter has a separate in-flow marker for resizing and keyboard navigation. The reduced motion layout presents each project without pinning.
 - The homepage displays the first four featured projects and links to the full archive. The archive includes ZazaGuard and ZazaLens from `src/lib/data/tools.ts` unless Firestore supplies the same slugs. The ventures filter also recognizes the editor’s spotlight flag.
 - Local cover images match named Cloudinary assets in `src/lib/data/covers.ts`. New uploads use optimized Cloudinary previews. Case studies keep the full-size originals linked.
-- The editor’s bio and build log appear on About. The old August 2026 ESUT announcements are suppressed. The résumé is available on Home and About.
+- The editor’s bio and build log appear on About. The old August 2026 ESUT announcements are suppressed. Home and About open the in-site reader at `/resume`.
+- The reader loads PDF.js or the Word viewer on demand. PDF supports text selection, thumbnails and zoom. DOCX uses an isolated frame. Legacy DOC and the DOCX fallback use a text preview. `/resume/file` streams the original upload from the profile’s Cloudinary account. The upload limit is 10 MB.
 - `/admin` manages projects, products, testimonials, profile settings, messages and orders. Checkout still uses server-side Paystack verification.
 
 ## Setup

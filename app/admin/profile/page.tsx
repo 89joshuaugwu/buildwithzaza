@@ -7,6 +7,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { BrandLogo } from "@/components/brand-logo";
 import { customBrandImage } from "@/lib/data/brand-defaults";
 import { db } from "@/lib/firebase/client";
+import { maxResumeBytes, resumeFormat } from "@/lib/resume";
 import { FileUpload } from "@/components/admin/file-upload";
 import { ImageUpload } from "@/components/admin/image-upload";
 import { CheckCircle2, Loader2, Plus, X } from "lucide-react";
@@ -22,6 +23,7 @@ export default function AdminProfilePage() {
   const [bio, setBio] = useState("");
   const [currentlyBuilding, setCurrentlyBuilding] = useState("");
   const [resumeUrl, setResumeUrl] = useState("");
+  const [publishedUrl, setPublishedUrl] = useState("");
   const [resumeName, setResumeName] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [faviconUrl, setFaviconUrl] = useState("");
@@ -49,6 +51,7 @@ export default function AdminProfilePage() {
       if (data) {
         setBio(data.bio ?? "");
         setCurrentlyBuilding(data.currentlyBuilding ?? "");
+        setPublishedUrl(data.resumeUrl ?? "");
         setResumeUrl(data.resumeUrl ?? "");
         setResumeName(data.resumeName ?? "");
         setLogoUrl(customBrandImage(data.logoUrl) ?? "");
@@ -101,6 +104,7 @@ export default function AdminProfilePage() {
         },
         { merge: true }
       );
+      setPublishedUrl(resumeUrl);
       setSaved(true);
       window.setTimeout(() => setSaved(false), 4000);
     } catch {
@@ -152,7 +156,19 @@ export default function AdminProfilePage() {
             <input id="profile-building" type="text" value={currentlyBuilding} onChange={(e) => setCurrentlyBuilding(e.target.value)} placeholder="Example: Making AcadeGrade easier to use" className="field" />
             <p className="field-help">The heading above your build log on About.</p>
           </div>
-          <FileUpload url={resumeUrl} fileName={resumeName} onChange={(url, name) => { setResumeUrl(url); setResumeName(name ?? ""); }} label="Resume (PDF)" accept="application/pdf" />
+          <FileUpload
+            url={resumeUrl}
+            fileName={resumeName}
+            onChange={(url, name) => { setResumeUrl(url); setResumeName(name ?? ""); }}
+            label="Résumé (PDF, DOC or DOCX, up to 10 MB)"
+            accept=".pdf,.doc,.docx"
+            validateFile={(file) =>
+              resumeFormat(file.name) && file.size && file.size <= maxResumeBytes
+                ? undefined
+                : "Choose a PDF, DOC or DOCX file up to 10 MB."
+            }
+            previewHref={publishedUrl && publishedUrl === resumeUrl ? "/resume?from=profile" : null}
+          />
         </section>
 
         <section aria-labelledby="log-title" className="card p-6 sm:p-8">

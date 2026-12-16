@@ -15,6 +15,7 @@ interface Brand { logoUrl?: string; logoScale?: number; logoRadius?: number }
  */
 export function SiteChrome({ brand, children }: { brand: Brand; children: ReactNode }) {
   const pathname = usePathname();
+  if (pathname === "/resume") return <>{children}<RouteWipe /></>;
   const isAdmin = pathname.startsWith("/admin");
   if (isAdmin) return <div id="content" tabIndex={-1} className="outline-none">{children}</div>;
   return (

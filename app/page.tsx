@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Github, Linkedin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, FileText, Github, Linkedin } from "lucide-react";
 import { SelectedWork } from "@/components/selected-work";
 import { Testimonials } from "@/components/testimonials";
 import { ContactCta } from "@/components/contact-cta";
@@ -8,6 +8,7 @@ import { LocalTime } from "@/components/local-time";
 import { WorkIndex } from "@/components/work-index";
 import { Film } from "@/components/film";
 import { getProjects } from "@/lib/data/get-projects";
+import { publishedResume } from "@/lib/resume";
 import { getBrandAssets } from "@/lib/data/get-brand";
 
 export const revalidate = 60;
@@ -65,11 +66,10 @@ export default async function Home() {
                 <Link className="action" href="#work">
                   Explore work <ArrowDown size={18} />
                 </Link>
-                {brand.resumeUrl ? (
-                  <a className="text-link" href={brand.resumeUrl} target="_blank" rel="noreferrer">
-                    Résumé <ArrowUpRight size={16} />
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
+                {publishedResume(brand.resumeUrl) ? (
+                  <Link className="text-link" href="/resume" prefetch={false}>
+                    Résumé <FileText size={16} aria-hidden />
+                  </Link>
                 ) : (
                   <Link className="text-link" href="/about">
                     About me <ArrowUpRight size={16} />
