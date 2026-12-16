@@ -1,23 +1,31 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { zContours } from "../z-profile";
 
-// The front and back faces share one cut profile with the navigation mark.
-// Each slice is separate so the camera can pass through the illuminated core.
-const points = [
-  [-1.68, 1.05],
-  [-1.28, 1.66],
-  [1.62, 1.66],
-  [1.86, 1.42],
-  [1.73, 0.91],
-  [-0.42, -0.82],
-  [1.43, -0.82],
-  [1.04, -1.52],
-  [-1.75, -1.52],
-  [-1.9, -1.34],
-  [-1.73, -0.85],
-  [0.44, 0.89],
-  [-1.56, 0.89],
-];
+// Convert the SVG profile to world units with the origin at its centre.
+const X = (u: number) => (u - 50) * 0.043;
+const Y = (v: number) => (36 - v) * 0.043;
+function plateContour(path: (typeof zContours)[number]) {
+  const shape = new T.Shape();
+  for (const s of path) {
+    switch (s[0]) {
+      case "M":
+        shape.moveTo(X(s[1]), Y(s[2]));
+        break;
+      case "H":
+        shape.lineTo(X(s[1]), shape.currentPoint.y);
+        break;
+      case "L":
+        shape.lineTo(X(s[1]), Y(s[2]));
+        break;
+      case "C":
+        shape.bezierCurveTo(X(s[1]), Y(s[2]), X(s[3]), Y(s[4]), X(s[5]), Y(s[6]));
+        break;
+    }
+  }
+  shape.closePath();
+  return shape;
+}
 
 const vertexShader = /* glsl */ `
   varying vec3 worldNormal, worldPoint, modelPoint;
@@ -29,11 +37,12 @@ const vertexShader = /* glsl */ `
     gl_Position=projectionMatrix*viewMatrix*p;
   }`;
 
-// A set of long strip lights, a warm sky and a dark horizon. Evaluating them
-// in reflection space keeps the edges live without an HDR download or bloom pass.
+// Moving strip lights and a horizon reflected across a satin face and polished rims.
 const fragmentShader = /* glsl */ `
   varying vec3 worldNormal,worldPoint,modelPoint;
-  uniform float finish,clock;
+  uniform float clock;
+  uniform vec3 base, reflection;
+  uniform float polish, glow;
   float band(float x,float k){return exp(-abs(x)*k);}
   float hash(vec2 p){
     vec3 a=fract(p.xyx*.1031);
@@ -45,129 +54,117 @@ const fragmentShader = /* glsl */ `
     vec3 n=normalize(worldNormal);
     vec3 r=reflect(-v,n);
     vec3 p=modelPoint;
-    float edge=pow(1.-abs(dot(n,v)),3.);
-    float fibre=hash(floor(vec2(p.x*30.,p.y*1450.+p.z*100.)))-.5;
-    float grain=hash(floor((p.xy+vec2(.09,p.z))*980.))-.5;
-    float sky=clamp(.5+r.y*.68,0.,1.);
-    float sun=band(r.y+.12-r.x*.16,4.);
-    float glint=band(r.x-.38*r.y+.86+.06*sin(.68*clock),14.);
-    float strip=band(r.y+.33*r.x-.68,23.);
-    float rim=band(r.y-.15*r.x+.62,18.);
-    vec3 heat=vec3(1.,.27,.052);
-    vec3 white=vec3(.89,.93,1.);
-    vec3 steel=vec3(.022,.022,.026)+vec3(.31,.31,.34)*sky*sky;
-    steel+=white*(glint*1.65+strip*.89);
-    steel+=heat*(sun*.36+rim*1.4+edge*.96)*(.65+.42*r.x);
-    steel+=.038*fibre+.083*grain;
-    vec3 color;
-    if(finish>1.9){
-      color=vec3(1.,.21,.014)+vec3(.4,.51,.16)*band(p.z-.034,33.)*(.78+.22*sin(clock*2.+worldPoint.x));
-    }else{
-      color=steel*finish+heat*.22*edge;
-      if(finish<.9){
-        float lift=.5+.5*sin(p.x*1.48+p.y*1.1-clock*.45);
-        color+=vec3(.052,.049,.044)*lift;
-      }
-    }
+    float edge=pow(max(0.,1.-abs(dot(n,v))),3.);
+    float fibre=hash(floor(vec2(p.x*27.,p.y*850.+p.z*100.)))-.5;
+    float grain=hash(floor(p.xy*685.))-.5;
+    float sky=clamp(.5+r.y*.62,0.,1.);
+    float sun=band(r.y+.12-r.x*.16,6.);
+    float axis=r.x-.46*r.y+.84+.09*sin(.67*clock);
+    float strip=band(axis,11.)+.27*band(axis+.066,55.)+.32*band(axis-.2,17.);
+    float rim=band(r.y-.15*r.x+.62,18.)+band(r.y+.33*r.x-.68,20.);
+    vec3 flame=vec3(1.,.24,.024);
+    float softbox=.54+.40*sky+.19*sin(p.x*1.92+p.y*.68-clock*.4);
+    vec3 color=base*(softbox+.048*fibre+.045*grain);
+    color+=reflection*(strip+.18*band(axis,2.4)+rim*.38);
+    color+=flame*polish*(sun*.7+rim*1.32+edge*.78);
+    color+=glow*vec3(1.,.26,.018)*(.86+.14*sin(clock*1.5+worldPoint.x));
     gl_FragColor=vec4(color,1.);
   }`;
 
 export function monogram() {
   const rig = new T.Group();
   const clock = { value: 0 };
-  const metal = (finish: number) =>
+  const finish = (base: number, reflection: number, polish: number, glow = 0) =>
     new T.ShaderMaterial({
       vertexShader,
       fragmentShader,
-      uniforms: { clock, finish: { value: finish } },
+      uniforms: {
+        clock,
+        base: { value: new T.Color(base) },
+        reflection: { value: new T.Color(reflection) },
+        polish: { value: polish },
+        glow: { value: glow },
+      },
     });
-  const face = metal(0.54),
-    silver = metal(1.32),
-    graphite = metal(0.21),
-    copper = metal(2);
-  const base = new T.Shape(points.map(([x, y]) => new T.Vector2(x, y)));
-  base.closePath();
-  const layers: T.Group[] = [];
-  function slice(z: number, depth: number, bevel: number, paint: T.Material, edge: T.Material, size = 1) {
-    const g = new T.Group();
-    const geo = new T.ExtrudeGeometry(base, {
-      depth,
-      bevelThickness: bevel,
-      bevelSize: bevel,
-      bevelSegments: 5,
-      curveSegments: 1,
-    });
-    const mesh = new T.Mesh(geo, [paint, edge]);
-    mesh.position.z = -depth * 0.5;
-    g.position.set(0, -0.07, z);
-    g.scale.set(size, size, 1);
-    g.add(mesh);
-    layers.push(g);
-    rig.add(g);
-    return g;
-  }
-  slice(-0.528, 0.17, 0.048, face, silver);
-  slice(-0.331, 0.063, 0.022, graphite, graphite, 0.987);
-  slice(-0.235, 0.055, 0.01, copper, copper, 0.993);
-  slice(-0.125, 0.095, 0.016, face, silver);
-  slice(0, 0.066, 0.013, graphite, graphite, 0.966);
-  slice(0.104, 0.073, 0.011, copper, copper, 1.007);
-  slice(0.234, 0.1, 0.031, graphite, silver);
-  slice(0.344, 0.055, 0.012, graphite, graphite, 0.988);
-  const plate = slice(0.511, 0.145, 0.057, face, silver);
+  const ivory = finish(0xd1cec9, 0x9da3ac, 0.18);
+  const enamel = finish(0xfa7726, 0xfbb368, 0.32);
+  const chrome = finish(0x777478, 0xffffff, 1);
+  const copper = finish(0x923b14, 0xffbd8c, 0.85);
+  const graphite = finish(0x222126, 0x5d5b5a, 0.18);
+  const amber = finish(0x762208, 0xffbd89, 0.6, 1.1);
+  const layers: { object: T.Group; z: number; side: number }[] = [];
 
-  // Recessed fasteners and registration lines, batched by material.
-  const dark: T.BufferGeometry[] = [],
-    hot: T.BufferGeometry[] = [],
-    nickel: T.BufferGeometry[] = [];
-  for (const [x, y] of [
-    [-1.25, 1.25],
-    [1.45, 1.25],
-    [-1.48, -1.16],
-    [1.04, -1.16],
-  ]) {
-    dark.push(new T.CylinderGeometry(0.051, 0.051, 0.01, 20).rotateX(Math.PI / 2).translate(x, y, 0.132));
-    nickel.push(new T.TorusGeometry(0.052, 0.006, 4, 20).translate(x, y, 0.138));
-    nickel.push(new T.CylinderGeometry(0.03, 0.03, 0.009, 6).rotateX(Math.PI / 2).translate(x, y, 0.14));
-    dark.push(new T.BoxGeometry(0.03, 0.008, 0.002).rotateZ(-0.7).translate(x, y, 0.145));
-  }
-  for (let i = 0; i < 21; i++) {
-    (i < 4 ? hot : dark).push(
-      new T.BoxGeometry(0.017, 0.145, 0.005).rotateZ(-0.52).translate(-0.98 + 0.047 * i, 1.237, 0.13),
-    );
-  }
-  for (let i = 0; i < 3; i++)
-    hot.push(new T.BoxGeometry(0.075, 0.029, 0.008).translate(0.84 - i * 0.105, -1.16, 0.132));
-  dark.push(new T.BoxGeometry(0.016, 0.95, 0.004).rotateZ(-0.54).translate(0.835, 1.26, 0.13));
-  dark.push(new T.BoxGeometry(0.016, 0.81, 0.004).rotateZ(-0.54).translate(-0.875, -1.17, 0.13));
-  for (const [set, material] of [
-    [dark, graphite],
-    [nickel, silver],
-    [hot, copper],
-  ] as const) {
-    plate.add(new T.Mesh(mergeGeometries(set), material));
-    set.forEach((g) => g.dispose());
-  }
-  const layout = layers.map((l) => l.position.z);
+  zContours.forEach((contour, index) => {
+    const shape = plateContour(contour);
+    const side = index === 0 ? 1 : -1;
+    const bezel = index === 0 ? chrome : copper;
+    function slice(z: number, depth: number, bevel: number, face: T.Material, wall: T.Material) {
+      const object = new T.Group();
+      const geometry = new T.ExtrudeGeometry(shape, {
+        depth,
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelOffset: -bevel,
+        bevelSegments: 4,
+        curveSegments: 12,
+      });
+      geometry.translate(0, 0, -depth / 2);
+      object.add(new T.Mesh(geometry, [face, wall]));
+      layers.push({ object, z, side });
+      rig.add(object);
+      return object;
+    }
+    slice(-0.34, 0.115, 0.029, graphite, bezel);
+    slice(-0.18, 0.103, 0.018, graphite, graphite);
+    slice(-0.055, 0.065, 0.01, amber, amber);
+    slice(0.074, 0.118, 0.021, graphite, bezel);
+    slice(0.184, 0.028, 0.009, graphite, graphite);
+    const plate = slice(0.334, 0.158, 0.041, index === 0 ? ivory : enamel, bezel);
+
+    // Recessed hardware sits only on the two horizontal lands, clear of the slit.
+    const dark: T.BufferGeometry[] = [],
+      nickel: T.BufferGeometry[] = [];
+    for (const u of index === 0 ? [17, 87] : [25, 84]) {
+      const x = X(u),
+        y = Y(index === 0 ? 7.5 : 64.5);
+      dark.push(new T.CylinderGeometry(0.042, 0.042, 0.005, 20).rotateX(Math.PI / 2).translate(x, y, 0.122));
+      nickel.push(new T.TorusGeometry(0.043, 0.004, 4, 20).translate(x, y, 0.126));
+      nickel.push(new T.CylinderGeometry(0.022, 0.022, 0.005, 6).rotateX(Math.PI / 2).translate(x, y, 0.125));
+      dark.push(new T.BoxGeometry(0.019, 0.006, 0.002).rotateZ(-0.6).translate(x, y, 0.128));
+    }
+    if (index === 0)
+      for (let i = 0; i < 14; i++) {
+        dark.push(
+          new T.BoxGeometry(0.012, 0.1, 0.004).rotateZ(-0.6).translate(X(24 + i * 0.94), Y(7.5), 0.121),
+        );
+      }
+    for (const [geos, material] of [
+      [dark, graphite],
+      [nickel, chrome],
+    ] as const) {
+      plate.add(new T.Mesh(mergeGeometries(geos), material));
+      geos.forEach((g) => g.dispose());
+    }
+  });
+
   function pose(time: number, x: number, y: number, t: number) {
     clock.value = time;
-    const cut = T.MathUtils.smoothstep(t, 0.06, 0.83);
+    const cut = T.MathUtils.smoothstep(t, 0.08, 0.82);
     const pass = T.MathUtils.smoothstep(t, 0.37, 1);
-    const lift = 0.07 * Math.sin(time * 1.1);
+    const open = T.MathUtils.smoothstep(t, 0.024, 0.54);
     rig.rotation.set(
-      -0.245 + x + 0.048 * Math.sin(time * 0.71) - cut * 0.18,
-      -0.48 + y + 0.115 * Math.sin(time * 0.58) - cut * 1.42,
-      -0.118 + 0.05 * Math.sin(time * 0.48) + cut * 0.62,
+      -0.225 + x + 0.044 * Math.sin(time * 0.71) - cut * 0.17,
+      -0.415 + y + 0.099 * Math.sin(time * 0.58) - cut * 1.41,
+      -0.097 + 0.041 * Math.sin(time * 0.48) + cut * 0.61,
       "ZXY",
     );
-    rig.position.y = lift;
-    rig.position.z = pass * 5.15;
-    layers.forEach((g, i) => {
-      const d = layout[i];
-      g.position.z = d * (1 + cut * 3.25 + pass * 5);
-      g.rotation.z = d * cut * 0.62;
-      g.position.y = -0.07 + d * pass * 0.93;
-    });
+    rig.position.set(0.03, 0.07 * Math.sin(time * 1.1), pass * 5.15);
+    // Open across the seam first, then fan the layers along their depth axis.
+    const gap = open * 0.61 + 0.011 * (1 - Math.cos(time * 1.18));
+    for (const { object, z, side } of layers) {
+      object.position.set(-side * gap * 0.57, side * gap + z * pass * 0.93, z * (1 + cut * 5.2 + pass * 6.5));
+      object.rotation.z = z * cut * 0.78;
+    }
   }
   return { rig, pose };
 }

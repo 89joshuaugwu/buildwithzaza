@@ -10,13 +10,24 @@ import "./cinema.css";
 export const revalidate = 60;
 
 // Self-hosted variable fonts (SIL OFL) — no build-time network fetch.
-const inter = localFont({ src: "./fonts/inter-var.woff2", weight: "100 900", variable: "--font-inter", display: "swap" });
+const inter = localFont({
+  src: "./fonts/inter-var.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
+  display: "swap",
+});
 
-const anton = localFont({src:"./fonts/anton.woff2",weight:"400",variable:"--font-anton",display:"swap"});
+const anton = localFont({
+  src: "./fonts/anton.woff2",
+  weight: "400",
+  variable: "--font-anton",
+  display: "swap",
+});
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://buildwithzaza.vercel.app").replace(/\/$/, "");
 const TITLE = "Joshua Ugwu · Product Engineer | BuildWithZaza";
-const DESCRIPTION = "Explore web apps, developer tools and independent ventures by Joshua Ugwu, a product engineer based in Enugu, Nigeria.";
+const DESCRIPTION =
+  "Explore web apps, developer tools and independent ventures by Joshua Ugwu, a product engineer based in Enugu, Nigeria.";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -31,33 +42,68 @@ export async function generateMetadata(): Promise<Metadata> {
   // transformed PNG full-bleed instead of padding a rounded transparent image,
   // which is what caused the visible white halo around the uploaded mark.
   const faviconZoom = Math.round(128 * ((brand.faviconScale ?? 100) / 100));
-  const faviconUrl = brand.faviconUrl && !brand.faviconUrl.endsWith("/linkedin-logo-400-1795694119460.png.png") ? brand.faviconUrl.replace("/upload/", `/upload/c_fill,w_${faviconZoom},h_${faviconZoom},g_auto/r_${brand.faviconRadius ?? 0}/c_fill,w_128,h_128,g_center/f_png/`) : undefined;
+  const faviconUrl = brand.faviconUrl
+    ? brand.faviconUrl.replace(
+        "/upload/",
+        `/upload/c_fill,w_${faviconZoom},h_${faviconZoom},g_auto/r_${brand.faviconRadius ?? 0}/c_fill,w_128,h_128,g_center/f_png/`,
+      )
+    : undefined;
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: TITLE, template: "%s | BuildWithZaza" },
     description: DESCRIPTION,
     icons: faviconUrl
-      ? { icon: faviconUrl, apple: "/apple-touch-icon-180.png" }
+      ? { icon: faviconUrl, apple: "/apple-touch-icon-180.png?v=split-z" }
       : {
           icon: [
-            { url: "/favicon.ico", sizes: "any" },
-            { url: "/favicon-32.png", type: "image/png", sizes: "32x32" },
-            { url: "/favicon-16.png", type: "image/png", sizes: "16x16" },
+            { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
+            { url: "/favicon.ico?v=split-z", sizes: "any" },
+            { url: "/favicon-32.png?v=split-z", type: "image/png", sizes: "32x32" },
+            { url: "/favicon-16.png?v=split-z", type: "image/png", sizes: "16x16" },
+            { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
           ],
-          apple: "/apple-touch-icon-180.png",
+          apple: "/apple-touch-icon-180.png?v=split-z",
         },
-    openGraph: { type: "website", siteName: "buildwithzaza", title: TITLE, description: DESCRIPTION, url: SITE_URL, images: [{ url: "/film/share.jpg", width: 1200, height: 630, alt: "Joshua Ugwu, product engineer in Enugu, Nigeria" }] },
-    twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/film/share.jpg"] },
+    openGraph: {
+      type: "website",
+      siteName: "BuildWithZaza",
+      title: TITLE,
+      description: DESCRIPTION,
+      url: SITE_URL,
+      images: [
+        {
+          url: "/film/share.jpg?v=split-z",
+          width: 1200,
+          height: 630,
+          alt: "Joshua Ugwu, product engineer in Enugu, Nigeria",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      images: ["/film/share.jpg?v=split-z"],
+    },
   };
 }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const brand = await getBrandAssets();
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={inter.variable+" "+anton.variable}>
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={inter.variable + " " + anton.variable}
+    >
       <body className="bg-bg text-fg antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
-          <SiteChrome brand={{ logoUrl: brand.logoUrl, logoScale: brand.logoScale, logoRadius: brand.logoRadius }}>{children}</SiteChrome>
+          <SiteChrome
+            brand={{ logoUrl: brand.logoUrl, logoScale: brand.logoScale, logoRadius: brand.logoRadius }}
+          >
+            {children}
+          </SiteChrome>
         </ThemeProvider>
       </body>
     </html>

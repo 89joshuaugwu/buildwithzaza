@@ -26,8 +26,32 @@ html {
     sans-serif;
   letter-spacing: -0.065em;
 }
-.brand-lockup .text-brand {
-  color: inherit;
+.brand-wordmark {
+  width: 194px;
+}
+aside .brand-wordmark {
+  width: 158px;
+}
+.brand-symbol {
+  width: 2.5rem;
+}
+.brand-lockup img {
+  width: 100%;
+}
+.brand-lockup .on-dark,
+.dark .brand-lockup .on-light,
+html:not(.light) .mast.overlay:not(.is-scrolled) .brand-lockup .on-light {
+  display: none;
+}
+.dark .brand-lockup .on-dark,
+html:not(.light) .mast.overlay:not(.is-scrolled) .brand-lockup .on-dark {
+  display: block;
+}
+@media (max-width: 640px) {
+  .brand-wordmark { width: 162px; }
+}
+@media (max-width: 345px) {
+  .brand-wordmark { width: 146px; }
 }
 .mast {
   position: sticky;

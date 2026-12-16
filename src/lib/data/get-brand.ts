@@ -1,5 +1,7 @@
 import { adminDb } from "@/lib/firebase/admin";
 
+import { customBrandImage } from "./brand-defaults";
+
 export interface BrandAssets {
   logoUrl?: string;
   faviconUrl?: string;
@@ -18,7 +20,18 @@ export async function getBrandAssets(): Promise<BrandAssets> {
     const snapshot = await adminDb.collection("profile").doc("main").get();
     if (!snapshot.exists) return {};
     const data = snapshot.data();
-    return { logoUrl: data?.logoUrl, faviconUrl: data?.faviconUrl, resumeUrl: data?.resumeUrl, logoScale: data?.logoScale, logoRadius: data?.logoRadius, faviconScale: data?.faviconScale, faviconRadius: data?.faviconRadius, bio: data?.bio, currentlyBuilding: data?.currentlyBuilding, buildLog: data?.buildLog };
+    return {
+      logoUrl: customBrandImage(data?.logoUrl),
+      faviconUrl: customBrandImage(data?.faviconUrl),
+      resumeUrl: data?.resumeUrl,
+      logoScale: data?.logoScale,
+      logoRadius: data?.logoRadius,
+      faviconScale: data?.faviconScale,
+      faviconRadius: data?.faviconRadius,
+      bio: data?.bio,
+      currentlyBuilding: data?.currentlyBuilding,
+      buildLog: data?.buildLog,
+    };
   } catch {
     return {};
   }

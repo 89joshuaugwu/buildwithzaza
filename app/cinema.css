@@ -1110,35 +1110,23 @@
   perspective: 1000px;
   isolation: isolate;
 }
-.section-art i {
+.section-art svg {
   position: absolute;
-  inset: 12% 14%;
-  clip-path: polygon(
-    5% 19%,
-    15% 0,
-    94% 0,
-    100% 6%,
-    97% 22%,
-    40% 78%,
-    90% 78%,
-    80% 100%,
-    5% 100%,
-    0 94%,
-    5% 78%,
-    61% 22%,
-    7% 22%
-  );
-  background: linear-gradient(135deg, #161519, #b3b0aa, #464345 45%, #e5ded5 80%, #171516);
+  top: 13%;
+  left: 12%;
+  width: 76%;
+  overflow: visible;
   transform: rotateY(-28deg) rotateZ(-9deg);
   animation: split-z 6s ease-in-out alternate infinite;
 }
-.section-art i:first-child {
-  translate: 12% 11%;
-  background: linear-gradient(150deg, #462410, #ff8442, #9b2b07 55%, #f85b11);
+.section-art .z-top { --shift: -1; }
+.section-art .z-bottom { --shift: 1; }
+.section-art g {
+  animation: separate-plates 6s ease-in-out alternate infinite;
 }
-.section-art i:nth-child(2) {
-  translate: 6% 5%;
-  background: linear-gradient(120deg, #fa511c, #ffa76d, #f84602);
+@keyframes separate-plates {
+  0%, 24% { transform: translate(0,0); }
+  85%, 100% { transform: translate(calc(var(--shift) * 3px), calc(var(--shift) * 5px)); }
 }
 .still-ventures {
   rotate: 11deg;
@@ -1225,7 +1213,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .machine,
-  .section-art i,
+  .section-art svg,
+  .section-art g,
   .atmosphere i,
   .descend span::after,
   .identity h1 b,

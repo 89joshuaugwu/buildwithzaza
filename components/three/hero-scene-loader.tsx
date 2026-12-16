@@ -157,11 +157,11 @@ export function HeroSceneLoader() {
     <div className="machine" data-ready={ready}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/film/monogram.webp"
+        src="/film/monogram.webp?v=split-z"
         width="1450"
         height="1450"
         fetchPriority="high"
-        alt={ready ? "" : "Joshua’s layered metal Z suspended above volcanic rock"}
+        alt={ready ? "" : "An ivory and orange Z made of two floating metal plates"}
       />
       <canvas
         ref={canvas}

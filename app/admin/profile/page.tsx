@@ -4,6 +4,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
+import { BrandLogo } from "@/components/brand-logo";
+import { customBrandImage } from "@/lib/data/brand-defaults";
 import { db } from "@/lib/firebase/client";
 import { FileUpload } from "@/components/admin/file-upload";
 import { ImageUpload } from "@/components/admin/image-upload";
@@ -49,8 +51,8 @@ export default function AdminProfilePage() {
         setCurrentlyBuilding(data.currentlyBuilding ?? "");
         setResumeUrl(data.resumeUrl ?? "");
         setResumeName(data.resumeName ?? "");
-        setLogoUrl(data.logoUrl ?? "");
-        setFaviconUrl(data.faviconUrl ?? "");
+        setLogoUrl(customBrandImage(data.logoUrl) ?? "");
+        setFaviconUrl(customBrandImage(data.faviconUrl) ?? "");
         setLogoScale(data.logoScale ?? 100);
         setLogoRadius(data.logoRadius ?? 10);
         setFaviconScale(data.faviconScale ?? 100);
@@ -125,7 +127,7 @@ export default function AdminProfilePage() {
             <ImageUpload urls={faviconUrl ? [faviconUrl] : []} onChange={(urls) => setFaviconUrl(urls[0] ?? "")} multiple={false} label="Favicon (square PNG recommended)" />
           </div>
           <div className="mt-6 grid gap-6 rounded-sm bg-surface-raised p-4 sm:grid-cols-[8rem_1fr_1fr] sm:items-center">
-            <div className="flex justify-center"><span className="grid h-20 w-20 overflow-hidden bg-surface p-1" style={{ borderRadius: `${logoRadius}px` }}>{logoUrl ? <img src={logoUrl} alt="Logo preview" className="h-full w-full object-contain" style={{ transform: `scale(${logoScale / 100})` }} /> : <img src="/brand/mark.png" alt="Default brand mark" className="m-auto h-12 w-auto" />}</span></div>
+            <div className="flex justify-center"><span className="grid h-20 w-20 overflow-hidden bg-surface p-1" style={{ borderRadius: `${logoRadius}px` }}>{logoUrl ? <img src={logoUrl} alt="Logo preview" className="h-full w-full object-contain" style={{ transform: `scale(${logoScale / 100})` }} /> : <BrandLogo compact className="m-auto" />}</span></div>
             <label className={rangeLabel}>Logo size <span className="float-right text-xs tabular-nums text-fg-muted">{logoScale}%</span><input type="range" min="60" max="140" value={logoScale} onChange={(e) => setLogoScale(Number(e.target.value))} className="mt-3 h-6 w-full accent-[var(--color-brand)]" /></label>
             <label className={rangeLabel}>Corner roundness <span className="float-right text-xs tabular-nums text-fg-muted">{logoRadius}px</span><input type="range" min="0" max="28" value={logoRadius} onChange={(e) => setLogoRadius(Number(e.target.value))} className="mt-3 h-6 w-full accent-[var(--color-brand)]" /></label>
           </div>
