@@ -1306,3 +1306,11 @@
 .route-wipe i + i {
   background: var(--night);
 }
+
+/* The server-rendered tour needs no scroll controller or WebGL. */
+@media (scripting: none) {
+  .opening { height: auto; }
+  .landscape, .chapter { position: relative; }
+  .mast.overlay:not(.is-scrolled) { position:absolute; }
+  .mast-actions .icon-btn { display: none; }
+}
