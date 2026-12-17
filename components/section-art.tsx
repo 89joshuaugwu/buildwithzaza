@@ -1,11 +1,11 @@
 import { useId } from "react";
-import { svgPath, zContours } from "./z-profile";
+import { insetPaths } from "./inset-profile";
 
 export function SectionArt({ name }: { name: "projects" | "ventures" | "contact" | "hire" | "shop" }) {
   const id = useId();
   return (
     <div className={"section-art still-" + name} aria-hidden>
-      <svg viewBox="-4 -6 116 94" focusable="false">
+      <svg viewBox="-3 -12 114 158" focusable="false">
         <defs>
           <linearGradient id={id + "-ivory"} x1="0" y1="0" x2="1" y2=".36">
             <stop stopColor="#aaa69e" />
@@ -21,17 +21,15 @@ export function SectionArt({ name }: { name: "projects" | "ventures" | "contact"
             <stop offset="1" stopColor="#df3807" />
           </linearGradient>
         </defs>
-        {zContours.map((contour, i) => {
-          const d = svgPath(contour);
-          return (
-            <g key={i} className={i ? "z-bottom" : "z-top"}>
-              <path d={d} transform="translate(7 6)" fill="#4b291e" />
-              <path d={d} transform="translate(5 4)" fill="#ff6b20" />
-              <path d={d} transform="translate(3 2)" fill="#302520" />
-              <path d={d} fill={`url(#${id}-${i ? "ember" : "ivory"})`} />
-            </g>
-          );
-        })}
+        {Object.entries(insetPaths).map(([part, d]) => (
+          <g key={part} className={`inset-${part}`} fillRule="evenodd">
+            <path d={d} transform="translate(7 5)" fill="#39231c" />
+            <path d={d} transform="translate(5 4)" fill="#ff6920" />
+            <path d={d} transform="translate(4 3)" fill="#302520" />
+            <path d={d} transform="translate(2 1)" fill="#84756c" />
+            <path d={d} fill={`url(#${id}-${part === "cap" ? "ember" : "ivory"})`} />
+          </g>
+        ))}
       </svg>
     </div>
   );

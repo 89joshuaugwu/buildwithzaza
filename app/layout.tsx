@@ -53,16 +53,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: TITLE, template: "%s | BuildWithZaza" },
     description: DESCRIPTION,
     icons: faviconUrl
-      ? { icon: faviconUrl, apple: "/apple-touch-icon-180.png?v=split-z" }
+      ? { icon: faviconUrl, apple: "/apple-touch-icon-180.png?v=inset-1" }
       : {
           icon: [
-            { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
-            { url: "/favicon.ico?v=split-z", sizes: "any" },
-            { url: "/favicon-32.png?v=split-z", type: "image/png", sizes: "32x32" },
-            { url: "/favicon-16.png?v=split-z", type: "image/png", sizes: "16x16" },
-            { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+            { url: "/favicon-48.png?v=inset-1", type: "image/png", sizes: "48x48" },
+            { url: "/favicon.ico?v=inset-1", sizes: "any" },
+            { url: "/favicon-32.png?v=inset-1", type: "image/png", sizes: "32x32" },
+            { url: "/favicon-16.png?v=inset-1", type: "image/png", sizes: "16x16" },
+            { url: "/favicon.svg?v=inset-1", type: "image/svg+xml", sizes: "any" },
           ],
-          apple: "/apple-touch-icon-180.png?v=split-z",
+          apple: "/apple-touch-icon-180.png?v=inset-1",
         },
     openGraph: {
       type: "website",
@@ -72,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
       url: SITE_URL,
       images: [
         {
-          url: "/film/share.jpg?v=split-z",
+          url: "/film/share.jpg?v=inset-1",
           width: 1200,
           height: 630,
           alt: "Joshua Ugwu, product engineer in Enugu, Nigeria",
@@ -83,7 +83,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: TITLE,
       description: DESCRIPTION,
-      images: ["/film/share.jpg?v=split-z"],
+      images: ["/film/share.jpg?v=inset-1"],
     },
   };
 }

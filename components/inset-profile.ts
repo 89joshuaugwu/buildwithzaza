@@ -1,0 +1,5 @@
+// Inset master, 100 × 136. The second subpath cuts the z out of the bowl.
+export const insetPaths = {
+  bowl: "M0 38L31 24V43C37.8 40.15 44 39 51 39C79 39 100 60 100 87.5C100 115 78.5 136 50 136C21 136 0 115.5 0 87ZM26 68Q26 63 31 63H63C73 63 76 72 69 79L50 98H74V106Q74 111 69 111H37C27 111 24 102 31 95L50 76H26Z",
+  cap: "M0 13Q0 0 13 0H31V17L0 31Z",
+} as const;

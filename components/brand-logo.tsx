@@ -36,16 +36,16 @@ export function BrandLogo({
         <span className={compact ? "brand-symbol" : "brand-wordmark"}>
           <img
             className="on-light"
-            src={compact ? "/brand/mark.png" : "/brand/logo-light.svg"}
-            width={compact ? 100 : 489}
-            height={72}
+            src={compact ? "/brand/mark.png?v=inset-1" : "/brand/logo-light.svg?v=inset-1"}
+            width={compact ? 100 : 434}
+            height={compact ? 136 : 72}
             alt=""
           />
           <img
             className="on-dark"
-            src={compact ? "/brand/mark-dark-mode.png" : "/brand/logo-dark.svg"}
-            width={compact ? 100 : 489}
-            height={72}
+            src={compact ? "/brand/mark-dark-mode.png?v=inset-1" : "/brand/logo-dark.svg?v=inset-1"}
+            width={compact ? 100 : 434}
+            height={compact ? 136 : 72}
             alt=""
           />
         </span>

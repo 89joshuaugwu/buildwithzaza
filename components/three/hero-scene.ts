@@ -1,12 +1,17 @@
+export { monogram } from "./monogram";
 import * as T from "three";
-import { monogram } from "./monogram";
+import type { monogram } from "./monogram";
 
-export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+export function createScene(
+  canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
+  model: Awaited<ReturnType<typeof monogram>>,
+) {
   const renderer = new T.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(33, 1, 0.1, 35);
-  camera.position.z = 10.7;
-  const { rig, pose } = monogram();
+  const camera = new T.PerspectiveCamera(26.65, 1, 0.1, 35);
+  camera.position.z = 12.8;
+  const { rig, pose } = model;
   scene.add(rig);
 
   // A single instanced draw for the floating pieces of basalt.
@@ -23,7 +28,7 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
   const rubble = new T.InstancedMesh(
     rock,
     new T.MeshStandardMaterial({ color: 0x52463f, flatShading: true }),
-    28,
+    18,
   );
   rubble.frustumCulled = false;
   const piece = new T.Object3D();
@@ -45,13 +50,13 @@ export function createScene(canvas: HTMLCanvasElement, context: WebGL2RenderingC
     pose(time, x, y, progress);
     for (let i = 0; i < rubble.count; i++) {
       const a = i * 2.4 + time * (0.019 + (i % 4) * 0.005) + progress * 0.8;
-      const radius = 2.2 + 0.34 * Math.sin(i * 68.1) + progress * 2;
+      const radius = 2.47 + 0.26 * Math.sin(i * 68.1) + progress * 2;
       piece.position.set(
-        Math.cos(a) * radius * 1.15,
+        Math.cos(a) * radius * 0.94,
         Math.sin(a) * radius + 0.07 * Math.sin(i + time),
         Math.cos(i * 4) * 0.81 - 0.3 + progress * 3,
       );
-      piece.scale.setScalar((i % 7 === 1 ? 0.115 : 0.018 + 0.026 * (i % 3)) * (1 + 0.45 * Math.sin(i * 4)));
+      piece.scale.setScalar((i % 7 === 1 ? 0.073 : 0.013 + 0.022 * (i % 3)) * (1 + 0.45 * Math.sin(i * 4)));
       piece.rotation.set(i + time * 0.14, i * 4 + time * 0.27 + progress, i + time * 0.12);
       piece.updateMatrix();
       rubble.setMatrixAt(i, piece.matrix);

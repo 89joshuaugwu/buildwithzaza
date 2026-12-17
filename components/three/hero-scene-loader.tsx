@@ -11,16 +11,31 @@ export function HeroSceneLoader() {
     const el = canvas.current!;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     let stop: (() => void) | undefined;
+    let pending: AbortController | undefined;
     let ended = false;
     async function start() {
-      if (media.matches || ended || stop) return;
+      if (media.matches || ended || stop || pending) return;
       if ("connection" in navigator && (navigator.connection as { saveData?: boolean })?.saveData) return;
       const gl = el.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
       if (!gl) return;
+      const request = new AbortController();
+      pending = request;
       try {
-        const { createScene } = await import("./hero-scene");
-        if (ended || media.matches || stop) return;
-        const scene = createScene(el, gl);
+        const [{ createScene, monogram }, bytes] = await Promise.all([
+          import("./hero-scene"),
+          fetch("/film/inset.glb", { signal: request.signal }).then((response) => {
+            if (!response.ok) throw new Error("Inset model unavailable");
+            return response.arrayBuffer();
+          }),
+        ]);
+        if (request.signal.aborted) return;
+        const model = await monogram(bytes);
+        if (request.signal.aborted || gl.isContextLost()) {
+          model.rig.geometry.dispose();
+          model.rig.material.dispose();
+          return;
+        }
+        const scene = createScene(el, gl, model);
         let frame = 0,
           time = 0,
           last = 0,
@@ -135,12 +150,18 @@ export function HeroSceneLoader() {
         view.observe(el);
         setReady(true);
       } catch {
-        stop?.();
-        setReady(false);
+        if (!request.signal.aborted) {
+          stop?.();
+          setReady(false);
+        }
+      } finally {
+        if (pending === request) pending = undefined;
       }
     }
     function onChange() {
       if (media.matches) {
+        pending?.abort();
+        pending = undefined;
         stop?.();
         setReady(false);
       } else void start();
@@ -149,6 +170,7 @@ export function HeroSceneLoader() {
     void start();
     return () => {
       ended = true;
+      pending?.abort();
       media.removeEventListener("change", onChange);
       stop?.();
     };
@@ -157,11 +179,11 @@ export function HeroSceneLoader() {
     <div className="machine" data-ready={ready}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/film/monogram.webp?v=split-z"
+        src="/film/monogram.webp?v=inset-1"
         width="1450"
         height="1450"
         fetchPriority="high"
-        alt={ready ? "" : "An ivory and orange Z made of two floating metal plates"}
+        alt={ready ? "" : "BuildWithZaza’s ivory b with an orange cap and a z cut through the centre"}
       />
       <canvas
         ref={canvas}

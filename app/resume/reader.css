@@ -58,7 +58,7 @@
   margin-right: -4px;
 }
 .reader-brand .brand-symbol {
-  width: 38px;
+  width: 28px;
 }
 .reader-download {
   gap: 12px;
@@ -325,7 +325,7 @@
     margin-right: 0;
   }
   .reader-brand .brand-symbol {
-    width: 30px;
+    width: 22px;
   }
   .reader-id h1 {
     font-size: 0.93rem;
@@ -350,7 +350,7 @@
     margin-right: 4px;
   }
   .reader-brand .brand-symbol {
-    width: 26px;
+    width: 19px;
   }
   .reader-id {
     gap: 4px;
